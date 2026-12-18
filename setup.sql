@@ -36,3 +36,19 @@ returns boolean language sql security definer set search_path = public as $$
   select exists (select 1 from seismic_lab_settings where pin = p);
 $$;
 grant execute on function seismic_lab_check_pin(text) to anon;
+
+-- تقييم المجموعات (نجمة وأمنية)
+create table seismic_lab_peer (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  from_grp text not null check (char_length(from_grp) <= 30),
+  to_grp text not null check (char_length(to_grp) <= 30),
+  s1 int check (s1 between 1 and 3), s2 int check (s2 between 1 and 3),
+  s3 int check (s3 between 1 and 3), s4 int check (s4 between 1 and 3),
+  star text check (char_length(star) <= 300),
+  wish text check (char_length(wish) <= 300)
+);
+alter table seismic_lab_peer enable row level security;
+grant insert, select on seismic_lab_peer to anon;
+create policy "seismic_lab peer add" on seismic_lab_peer for insert to anon with check (true);
+create policy "seismic_lab peer read today" on seismic_lab_peer for select to anon using (created_at >= now() - interval '1 day');

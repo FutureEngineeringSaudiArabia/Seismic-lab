@@ -70,6 +70,16 @@ footer{margin-top:24px;color:var(--mute);font-size:14px}
 .bar{height:14px;background:#2a3463;border-radius:7px;overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:#00e5ff}
 .tabs{display:flex;gap:8px;margin:0 0 18px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
 .tabs button{flex:1;font-weight:700}
+textarea{font:inherit;font-size:17px;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:8px 12px;width:100%;resize:vertical}
+.crit{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.crit p{margin:0 0 8px;font-weight:700}
+.crit .opts{display:flex;flex-wrap:wrap;gap:8px}.crit .opts button{flex:1 1 90px}
+.primary{background:#fbbf24;color:#1a1300;border-color:#fbbf24;font-weight:800;flex:1}
+.mine{margin-top:26px;border-top:1px solid var(--line);padding-top:16px}
+.ev{background:#fbbf24;color:#1a1300;border-radius:14px;padding:14px;margin-top:10px}
+.ev p{margin:4px 0}.ev .big{font-size:20px;font-weight:800}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#peerT .ev{margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -79,6 +89,7 @@ footer{margin-top:24px;color:var(--mute);font-size:14px}
 
 <nav class="tabs" aria-label="أقسام الموقع">
   <button id="tabLab" aria-pressed="true">المعمل</button>
+  <button id="tabPeer" aria-pressed="false">تقييم المجموعات</button>
   <button id="tabExit" aria-pressed="false">بطاقة الخروج</button>
 </nav>
 <section class="lab" id="labSec">
@@ -119,7 +130,7 @@ footer{margin-top:24px;color:var(--mute);font-size:14px}
   </div>
 </section>
 
-<section class="quiz">
+<section class="quiz" id="quizSec">
   <h2 id="qTitle">تقرير المحققة: 4 أسئلة</h2>
   <p class="sub" id="qIntro" hidden>أجيبي وحدكِ عن 3 أسئلة قبل أن تخرجي من الحصة.</p>
   <div class="who">
@@ -131,6 +142,26 @@ footer{margin-top:24px;color:var(--mute);font-size:14px}
     <div id="rep"></div>
     <div class="ctl"><button id="copy" hidden>نسخ النتيجة</button><button id="reset">طالبة جديدة</button></div>
     <p class="fb" id="copied"></p>
+  </div>
+</section>
+<section id="peerSec" hidden>
+  <h2>تقييم المجموعات: نجمة وأمنية</h2>
+  <p class="sub">النجمة: أجمل شيء في عمل المجموعة الأخرى. الأمنية: شيء واحد نتمنى أن تحسّنه.</p>
+  <div class="who">
+    <label for="pFrom">نحن<select id="pFrom"><option value="">اختاري</option><option>المجموعة 1</option><option>المجموعة 2</option><option>المجموعة 3</option></select></label>
+    <label for="pTo">نقيّم عمل<select id="pTo"><option value="">اختاري</option><option>المجموعة 1</option><option>المجموعة 2</option><option>المجموعة 3</option></select></label>
+  </div>
+  <div id="crit"></div>
+  <div class="who">
+    <label for="pStar">نجمة (أجمل شيء في عملكن)<textarea id="pStar" rows="2" maxlength="300"></textarea></label>
+    <label for="pWish">أمنية (شيء واحد نتمنى أن تحسّنّه)<textarea id="pWish" rows="2" maxlength="300"></textarea></label>
+  </div>
+  <div class="ctl"><button id="pSend" class="primary">أرسلي التقييم</button></div>
+  <p class="fb" id="pMsg"></p>
+  <div class="mine">
+    <h3>التقييم الذي وصل مجموعتكن</h3>
+    <div class="ctl"><label for="pMine" class="sr">مجموعتنا</label><select id="pMine"><option value="">اختاري</option><option>المجموعة 1</option><option>المجموعة 2</option><option>المجموعة 3</option></select><button id="pLoad">اعرضي التقييم</button></div>
+    <div id="pOut"></div>
   </div>
 </section>
 <footer>المعلومات من كتاب العلوم (الفصل 6، الدرس 1). المسارات مبسطة للتوضيح، وسماكة القشرة مكبَّرة حتى تظهر في الرسم.</footer>
@@ -145,10 +176,11 @@ footer{margin-top:24px;color:var(--mute);font-size:14px}
   <div id="teacher" hidden>
     <h2>نتائج الطالبات اليوم</h2>
     <p class="fb">تتحدث تلقائيًا كل 5 ثوانٍ. <span id="tMsg"></span></p>
-    <div class="ctl" role="group" aria-label="نوع النتائج"><button id="tvLab" aria-pressed="true">نتائج المعمل</button><button id="tvExit" aria-pressed="false">نتائج بطاقة الخروج</button></div>
+    <div class="ctl" role="group" aria-label="نوع النتائج"><button id="tvLab" aria-pressed="true">نتائج المعمل</button><button id="tvExit" aria-pressed="false">نتائج بطاقة الخروج</button><button id="tvPeer" aria-pressed="false">تقييم المجموعات</button></div>
     <div class="sum" id="sum"></div>
     <div class="groups" id="groups"></div>
     <div class="qstat" id="qstat"></div>
+    <div id="peerT"></div>
     <div class="ctl"><button id="tClose">إغلاق صفحة المعلمة</button></div>
   </div>
 </section>
@@ -388,21 +420,61 @@ new MutationObserver(()=>{if(!$('report').hidden)send()}).observe($('report'),{a
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(reportText());$('copied').textContent='تم النسخ. الصقيها الآن في عمود مجموعتك على Padlet.'}catch(e){$('copied').textContent='لم يعمل النسخ. اكتبي النتيجة كما تظهر أعلاه في Padlet.'}};
 $('reset').onclick=()=>{for(const k in ansBy){ansBy[k]={};sentBy[k]=false}ans=ansBy[set];$('copy').hidden=true;$('nm').value='';$('gp').value='';$('copied').textContent='';renderQ();$('nm').focus()};
 function setTab(t){
+  $('tabLab').setAttribute('aria-pressed',t==='lab');$('tabExit').setAttribute('aria-pressed',t==='exit');$('tabPeer').setAttribute('aria-pressed',t==='peer');
+  $('labSec').hidden=t!=='lab';$('quizSec').hidden=t==='peer';$('peerSec').hidden=t!=='peer';
+  if(t==='peer')return;
   set=t;Q=SETS[t];ans=ansBy[t];
-  $('tabLab').setAttribute('aria-pressed',t==='lab');$('tabExit').setAttribute('aria-pressed',t==='exit');
-  $('labSec').hidden=t!=='lab';$('qTitle').textContent=TITLE[t];$('qIntro').hidden=t!=='exit';
+  $('qTitle').textContent=TITLE[t];$('qIntro').hidden=t!=='exit';
   $('copy').hidden=true;$('copied').textContent=sentBy[t]?'✓ وصلت نتيجتك للمعلمة.':'';
   renderQ();
 }
 $('tabLab').onclick=()=>{location.hash='';setTab('lab');scrollTo(0,0)};
 $('tabExit').onclick=()=>{location.hash='exit';setTab('exit');scrollTo(0,0)};
-addEventListener('hashchange',()=>setTab(location.hash==='#exit'?'exit':'lab'));
-setTab(location.hash==='#exit'?'exit':'lab');
+$('tabPeer').onclick=()=>{location.hash='peer';setTab('peer');scrollTo(0,0)};
+const fromHash=()=>({'#exit':'exit','#peer':'peer'})[location.hash]||'lab';
+addEventListener('hashchange',()=>setTab(fromHash()));
+setTab(fromHash());
+// peer assessment
+const CRIT=['الطبقات الأربع مرتبة صحيحًا في النموذج','كل طبقة معها اسمها وصفتها الصحيحة','الإجابات مأخوذة من الكتاب والأشكال','العمل مرتب وواضح وشاركت فيه كل الطالبات'];
+const LV=[[3,'3 ممتاز'],[2,'2 جيد'],[1,'1 يحتاج تحسينًا']];
+let sc={};
+function renderCrit(){
+  $('crit').innerHTML=CRIT.map((c,i)=>'<div class="crit"><p>'+(i+1)+'. '+c+'</p><div class="opts">'+LV.map(([v,l])=>'<button data-c="'+i+'" data-v="'+v+'" aria-pressed="'+(sc[i]===v)+'">'+l+'</button>').join('')+'</div></div>').join('');
+}
+$('crit').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sc[+b.dataset.c]=+b.dataset.v;renderCrit()});
+renderCrit();
+const api=(path,opt={})=>fetch(C.url.replace(/\/$/,'')+'/rest/v1/'+path,{...opt,headers:{apikey:C.key,'Content-Type':'application/json',...(opt.headers||{})}});
+$('pSend').onclick=async()=>{
+  const f=$('pFrom').value,t=$('pTo').value,st=$('pStar').value.trim(),w=$('pWish').value.trim();
+  if(!f||!t){$('pMsg').textContent='اختاري مجموعتكن والمجموعة التي تقيّمنها.';return}
+  if(f===t){$('pMsg').textContent='قيّمن مجموعة أخرى غير مجموعتكن.';return}
+  if(Object.keys(sc).length<CRIT.length){$('pMsg').textContent='اختاري درجة لكل بند من البنود الأربعة.';return}
+  if(!st||!w){$('pMsg').textContent='اكتبي النجمة والأمنية.';return}
+  if(!online){$('pMsg').textContent='لم تُربط قاعدة البيانات بعد.';return}
+  $('pMsg').textContent='جارٍ الإرسال...';$('pSend').disabled=true;
+  try{
+    const r=await api('seismic_lab_peer',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({from_grp:f,to_grp:t,s1:sc[0],s2:sc[1],s3:sc[2],s4:sc[3],star:st.slice(0,300),wish:w.slice(0,300)})});
+    if(!r.ok)throw 0;
+    $('pMsg').textContent='✓ وصل تقييمكن إلى '+t+' وإلى المعلمة.';sc={};renderCrit();$('pStar').value='';$('pWish').value='';
+  }catch(e){$('pMsg').textContent='لم يصل التقييم. تأكدي من الإنترنت وحاولي مرة أخرى.'}
+  $('pSend').disabled=false;
+};
+const evHTML=r=>{const tot=r.s1+r.s2+r.s3+r.s4;return '<div class="ev"><p class="big">'+esc(r.from_grp)+' ← '+esc(r.to_grp)+': '+tot+' من 12</p>'+
+  CRIT.map((c,i)=>'<p>'+c+': <b>'+esc(r['s'+(i+1)])+'</b></p>').join('')+'<p>⭐ <b>نجمة:</b> '+esc(r.star)+'</p><p>💡 <b>أمنية:</b> '+esc(r.wish)+'</p></div>'};
+$('pLoad').onclick=async()=>{
+  const g=$('pMine').value;if(!g){$('pOut').textContent='اختاري مجموعتكن أولًا.';return}
+  if(!online){$('pOut').textContent='لم تُربط قاعدة البيانات بعد.';return}
+  $('pOut').textContent='...';
+  try{const r=await api('seismic_lab_peer?select=*&order=created_at.desc&limit=1&to_grp=eq.'+encodeURIComponent(g));if(!r.ok)throw 0;const d=await r.json();
+    $('pOut').innerHTML=d.length?evHTML(d[0])+'<p class="fb">الآن عدّلن عملكن بحسب الأمنية.</p>':'<p class="fb">لم يصل تقييم لمجموعتكن بعد. انتظرن قليلًا ثم اضغطن مرة أخرى.</p>'}
+  catch(e){$('pOut').textContent='تعذّر الاتصال.'}
+};
 // teacher view
 const QNS={lab:['تنتقل في الصلبة فقط','دليل أن اللب الخارجي سائل','الأسرع','دليل أن اللب الداخلي صلب'],exit:['الطبقة الأكبر كتلة','الستار في الخوخة','الحرارة والضغط مع العمق']};
 let tv='lab',lastRows=[];
-const setTv=v=>{tv=v;$('tvLab').setAttribute('aria-pressed',v==='lab');$('tvExit').setAttribute('aria-pressed',v==='exit');showT(lastRows)};
-$('tvLab').onclick=()=>setTv('lab');$('tvExit').onclick=()=>setTv('exit');
+let peerRows=[];
+const setTv=v=>{tv=v;$('tvLab').setAttribute('aria-pressed',v==='lab');$('tvExit').setAttribute('aria-pressed',v==='exit');$('tvPeer').setAttribute('aria-pressed',v==='peer');showT(lastRows)};
+$('tvLab').onclick=()=>setTv('lab');$('tvExit').onclick=()=>setTv('exit');$('tvPeer').onclick=()=>setTv('peer');
 let pin='',timer=null;
 $('tOpen').onclick=()=>{if(!online){$('pinForm').hidden=false;$('pinMsg').textContent='لم تُربط قاعدة البيانات بعد.';return}$('pinForm').hidden=!$('pinForm').hidden;$('pin').focus()};
 async function fetchRes(p){
@@ -421,11 +493,14 @@ $('pinForm').addEventListener('submit',async e=>{
 });
 $('tClose').onclick=()=>{clearInterval(timer);pin='';$('teacher').hidden=true};
 async function loadT(){
-  try{showT(await fetchRes(pin));$('tMsg').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-SA')}
+  try{try{const r=await api('seismic_lab_peer?select=*&order=created_at.asc');if(r.ok)peerRows=await r.json()}catch(e){}
+    showT(await fetchRes(pin));$('tMsg').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-SA')}
   catch(e){$('tMsg').textContent='تعذّر الاتصال، سأحاول مرة أخرى.'}
 }
 function showT(all){
-  lastRows=all;const QN=QNS[tv],rows=all.filter(r=>r.total===QN.length);
+  lastRows=all;const pv=tv==='peer';['sum','groups','qstat'].forEach(i=>$(i).hidden=pv);$('peerT').hidden=!pv;
+  if(pv){$('peerT').innerHTML=peerRows.length?peerRows.map(evHTML).join(''):'<p>لم تصل تقييمات بعد.</p>';return}
+  const QN=QNS[tv],rows=all.filter(r=>r.total===QN.length);
   const n=rows.length,avg=n?(rows.reduce((a,r)=>a+r.score,0)/n).toFixed(1):0;
   $('sum').innerHTML='<div>عدد الطالبات: '+n+'</div><div>متوسط الدرجة: '+avg+' من '+QN.length+'</div>';
   const g={};rows.forEach(r=>(g[r.grp]=g[r.grp]||[]).push(r));
