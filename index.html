@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>معمل الأمواج الزلزالية</title>
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1026;--panel:#141b3a;--ink:#f3f4f8;--mute:#aab1cc;--p:#00e5ff;--s:#ff2bd6;--acc:#ef4444;--ok:#22c55e;--bad:#f87171;--line:#2a3463}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Tajawal,"Geeza Pro",Tahoma,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:0 auto;padding:16px 16px 40px}
+h1{font-size:clamp(28px,6vw,44px);line-height:1.1;margin:8px 0 4px;font-weight:800}
+h2{font-size:26px;line-height:1.2;margin:0 0 12px}
+.sub{color:var(--mute);margin:0 0 16px}
+.lab{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:760px){.lab{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative}
+canvas{display:block;width:100%;aspect-ratio:1;touch-action:manipulation;cursor:pointer;border-radius:16px}
+.hint{position:absolute;inset-inline:0;bottom:6px;text-align:center;font-size:14px;color:var(--mute);pointer-events:none}
+.status{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:112px;font-size:18px;font-weight:500}
+.status b{color:#fbbf24}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button{font:inherit;color:inherit;border-radius:12px;border:2px solid var(--line);background:var(--panel);min-height:48px;padding:6px 14px;cursor:pointer}
+button:focus-visible{outline:3px solid #fbbf24;outline-offset:2px}
+button[aria-pressed=true]{background:#fbbf24;color:#1a1300;border-color:#fbbf24;font-weight:700}
+#go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:800;font-size:20px;flex:1 1 100%}
+.seg{display:flex;gap:6px;flex:1 1 100%}.seg button{flex:1}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:15px;color:var(--mute);margin:6px 0 14px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:6px;vertical-align:middle}
+ol.steps{margin:0;padding-inline-start:22px}ol.steps li{margin:4px 0}
+.layers{display:grid;gap:6px;margin:14px 0 0;padding:0;list-style:none}
+.layers li{display:flex;gap:10px;align-items:center;background:var(--panel);border-radius:10px;padding:8px 10px;font-size:16px}
+.sw{width:22px;height:22px;border-radius:6px;flex:none}
+.quiz{margin-top:32px;border-top:1px solid var(--line);padding-top:24px}
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.q p{margin:0 0 10px;font-weight:700}
+.q .opts{display:grid;gap:8px}
+.q button{text-align:start;width:100%}
+.q button.right{background:#14532d;border-color:var(--ok)}
+.q button.wrong{background:#4c1d1d;border-color:var(--bad)}
+.fb{margin:8px 0 0;font-size:15px;min-height:1em;color:var(--mute)}
+.who{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 16px}
+.who label{display:grid;gap:4px;font-weight:700;flex:1 1 220px}
+input,select{font:inherit;font-size:17px;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:12px;min-height:48px;padding:6px 12px}
+input:focus-visible,select:focus-visible{outline:3px solid #fbbf24}
+.report{margin-top:18px;background:#fbbf24;color:#1a1300;border-radius:16px;padding:16px}
+.report .big{font-size:24px;font-weight:800;margin:0 0 6px}
+.report ul{margin:0;padding-inline-start:20px}
+.report .fb{color:#3a2c00}
+.report button{background:#1a1300;color:#fff;border-color:#1a1300}
+footer{margin-top:24px;color:var(--mute);font-size:14px}
+.tbtn{background:transparent;border:1px dashed var(--line);color:var(--mute);font-size:15px;min-height:44px}
+.pin{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.pin input{width:140px}
+#teacher{margin-top:28px;border-top:1px solid var(--line);padding-top:20px}
+.sum{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 18px}
+.sum div{background:#fbbf24;color:#1a1300;border-radius:14px;padding:10px 16px;font-weight:800;font-size:20px}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.g{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.g h3{margin:0 0 8px;font-size:22px}
+.row{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.row b{font-size:18px}.rq{font-size:14px;color:var(--mute)}
+.ok{color:#4ade80}.no{color:#f87171}
+.qstat{margin-top:20px;background:var(--panel);border-radius:14px;padding:14px}
+.bar{height:14px;background:#2a3463;border-radius:7px;overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:#00e5ff}
+</style>
+</head>
+<body>
+<main>
+<h1>معمل الأمواج الزلزالية</h1>
+<p class="sub">كيف عرف العلماء ما في باطن الأرض دون أن يحفروا؟ أحدثي زلزالًا وراقبي الأمواج.</p>
+
+<section class="lab">
+  <div class="stage">
+    <canvas id="cv" aria-label="مقطع في الأرض: اضغطي على أي مكان لإحداث زلزال"></canvas>
+    <div class="hint" id="hint">اضغطي على الأرض لتختاري مكان الزلزال</div>
+  </div>
+  <div>
+    <div class="status" id="status" aria-live="polite">اختاري نوع الأمواج، ثم اضغطي «زلزال!».</div>
+    <div class="ctl">
+      <div class="seg" role="group" aria-label="نوع الأمواج">
+        <button id="mBoth" aria-pressed="true">النوعان معًا</button>
+        <button id="mP" aria-pressed="false">الأولية فقط</button>
+        <button id="mS" aria-pressed="false">الثانوية فقط</button>
+      </div>
+      <button id="go">زلزال!</button>
+      <button id="slow" aria-pressed="false">حركة بطيئة</button>
+      <button id="clr">مسح</button>
+    </div>
+    <div class="key">
+      <span><i class="dot" style="background:var(--p)"></i>الأمواج الأولية: الأسرع، تنتقل في الصلب والسائل والغاز</span>
+      <span><i class="dot" style="background:var(--s)"></i>الأمواج الثانوية: تنتقل في الصلب فقط</span>
+      <span><i class="dot" style="background:#fff200;outline:1px solid #000"></i>نقطة صفراء: هنا نفذت الموجة لكن انحنت قليلًا</span>
+    </div>
+    <strong>جرّبي بالترتيب:</strong>
+    <ol class="steps">
+      <li>اختاري «الثانوية فقط» واضغطي «زلزال!». أين توقفت؟</li>
+      <li>اختاري «الأولية فقط». هل عبرت مركز الأرض؟</li>
+      <li>اختاري «النوعان معًا». أيهما أسرع؟</li>
+      <li>اضغطي على مكان آخر من الأرض. هل تتغير النتيجة؟</li>
+    </ol>
+    <ul class="layers">
+      <li><span class="sw" style="background:#8a5a3b"></span><span><b>القشرة:</b> صلبة ورقيقة، نعيش عليها</span></li>
+      <li><span class="sw" style="background:#d9541e"></span><span><b>الستار (الوشاح):</b> صلب يتحرك ببطء شديد كالمعجون، وهو النطاق الأكبر</span></li>
+      <li><span class="sw" style="background:#f59e0b"></span><span><b>اللب الخارجي:</b> سائل</span></li>
+      <li><span class="sw" style="background:#fde68a"></span><span><b>اللب الداخلي:</b> صلب ومعظمه حديد</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="quiz">
+  <h2>تقرير المحققة: 4 أسئلة</h2>
+  <div class="who">
+    <label for="nm">اسمك<input id="nm" autocomplete="off" placeholder="اكتبي اسمك"></label>
+    <label for="gp">مجموعتك<select id="gp"><option value="">اختاري</option><option>المجموعة 1</option><option>المجموعة 2</option><option>المجموعة 3</option></select></label>
+  </div>
+  <div class="qs" id="qs"></div>
+  <div class="report" id="report" hidden>
+    <div id="rep"></div>
+    <div class="ctl"><button id="copy" hidden>نسخ النتيجة</button><button id="reset">طالبة جديدة</button></div>
+    <p class="fb" id="copied"></p>
+  </div>
+</section>
+<footer>المعلومات من كتاب العلوم (الفصل 6، الدرس 1). المسارات مبسطة للتوضيح، وسماكة القشرة مكبَّرة حتى تظهر في الرسم.</footer>
+<section>
+  <button class="tbtn" id="tOpen">صفحة المعلمة</button>
+  <form class="pin" id="pinForm" hidden>
+    <label for="pin">الرقم السري</label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="off">
+    <button type="submit">دخول</button>
+    <span class="fb" id="pinMsg"></span>
+  </form>
+  <div id="teacher" hidden>
+    <h2>نتائج الطالبات اليوم</h2>
+    <p class="fb">تتحدث تلقائيًا كل 5 ثوانٍ. <span id="tMsg"></span></p>
+    <div class="sum" id="sum"></div>
+    <div class="groups" id="groups"></div>
+    <div class="qstat" id="qstat"></div>
+    <div class="ctl"><button id="tClose">إغلاق صفحة المعلمة</button></div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+const RC=0.546,RI=0.19,CR=0.035;
+const V={P:[10,8.5,11.2],S:[6,0,0]};
+const COL={P:'#00e5ff',S:'#ff2bd6'};
+let mode='both',slow=false,epi=-Math.PI/2,rays=[],simT=0,running=false,last=0,events=[],done=false,W=0,cx=0,cy=0,R=0;
+
+function trace(type,px,py,dx,dy){
+  let segs=[],t=0,L=0,end=null;
+  for(let k=0;k<14;k++){
+    let best=Infinity,br=0;
+    for(const r of [1,RC,RI]){
+      const b=px*dx+py*dy,c=px*px+py*py-r*r,D=b*b-c;
+      if(D<0)continue;
+      const q=Math.sqrt(D);
+      for(const s of [-b-q,-b+q]) if(s>1e-6&&s<best){best=s;br=r}
+    }
+    const v=V[type][L],nx=px+dx*best,ny=py+dy*best;
+    segs.push({x0:px,y0:py,x1:nx,y1:ny,t0:t,t1:t+best/v,L});
+    t+=best/v;px=nx;py=ny;
+    if(br===1){end={kind:'arrive',x:px,y:py,t};break}
+    const rad=Math.hypot(px,py),ux=px/rad,uy=py/rad,cosI=dx*ux+dy*uy;
+    const L2=cosI<0?L+1:L-1,v2=V[type][L2];
+    if(!v2){end={kind:'stop',x:px,y:py,t};break}
+    const nX=cosI<0?-ux:ux,nY=cosI<0?-uy:uy,ci=dx*nX+dy*nY,eta=v2/v,s2=eta*eta*(1-ci*ci);
+    if(s2>1){const d=dx*nX+dy*nY;dx-=2*d*nX;dy-=2*d*nY}
+    else{const ct=Math.sqrt(1-s2),f=ct-eta*ci;dx=eta*dx+f*nX;dy=eta*dy+f*nY;L=L2}
+    const m=Math.hypot(dx,dy);dx/=m;dy/=m;
+  }
+  return {type,segs,end,T:end?end.t:t};
+}
+
+function build(){
+  rays=[];
+  const ex=Math.cos(epi),ey=Math.sin(epi);
+  const types=mode==='both'?['P','S']:[mode];
+  for(const ty of types){
+    for(let a=-84;a<=84;a+=6){
+      const r=a*Math.PI/180,c=Math.cos(r),s=Math.sin(r);
+      const dx=-(ex*c-ey*s),dy=-(ex*s+ey*c);
+      rays.push(trace(ty,ex,ey,dx,dy));
+    }
+  }
+  const msg=[];
+  const first=(ty,f)=>Math.min(...rays.filter(r=>r.type===ty).map(f));
+  if(types.includes('S')){
+    msg.push({t:first('S',r=>r.end&&r.end.kind==='stop'?r.end.t:Infinity),m:'<b>توقفت الأمواج الثانوية</b> عند اللب الخارجي! لأنها لا تنتقل في السوائل. إذن اللب الخارجي <b>سائل</b>.'});
+  }
+  if(types.includes('P')){
+    msg.push({t:first('P',r=>{const s=r.segs.find(g=>g.L===1);return s?s.t0:Infinity}),m:'<b>نفذت الأمواج الأولية</b> في اللب الخارجي السائل، لكنها <b>انحنت قليلًا</b> وقلّت سرعتها.'});
+    msg.push({t:first('P',r=>{const s=r.segs.find(g=>g.L===2);return s?s.t0:Infinity})+0.01,m:'في اللب الداخلي <b>زادت سرعة الأمواج الأولية</b>، وهذا يدل على أنه <b>صلب</b>.'});
+  }
+  events=msg.filter(e=>isFinite(e.t)).sort((a,b)=>a.t-b.t);
+}
+
+function size(){
+  const w=cv.clientWidth,d=devicePixelRatio||1;
+  cv.width=w*d;cv.height=w*d;ctx.setTransform(d,0,0,d,0,0);
+  W=w;cx=w/2;cy=w/2;R=w*0.43;draw();
+}
+const X=x=>cx+x*R,Y=y=>cy+y*R;
+
+function pill(t,x,y,fg,bg){
+  ctx.font='700 '+Math.max(13,W*0.027)+'px Tajawal,Tahoma,sans-serif';
+  const w=ctx.measureText(t).width+14,h=Math.max(22,W*0.045);
+  ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,h/2);ctx.fill();
+  ctx.fillStyle=fg;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y+1);
+}
+
+function earth(){
+  ctx.clearRect(0,0,W,W);
+  const disc=(r,c)=>{ctx.beginPath();ctx.arc(cx,cy,r*R,0,7);ctx.fillStyle=c;ctx.fill()};
+  disc(1,'#8a5a3b');
+  const g=ctx.createRadialGradient(cx,cy,RC*R,cx,cy,(1-CR)*R);g.addColorStop(0,'#b8320f');g.addColorStop(1,'#e2662a');
+  disc(1-CR,g);disc(RC,'#f59e0b');disc(RI,'#fde68a');
+}
+
+function posAt(ray,t){
+  let path=[[ray.segs[0].x0,ray.segs[0].y0]],head=null;
+  for(const s of ray.segs){
+    if(t>=s.t1){path.push([s.x1,s.y1]);continue}
+    if(t>s.t0){const f=(t-s.t0)/(s.t1-s.t0);head=[s.x0+(s.x1-s.x0)*f,s.y0+(s.y1-s.y0)*f];path.push(head)}
+    break;
+  }
+  return {path,head};
+}
+
+function draw(){
+  if(!W)return;
+  earth();
+  const ex=Math.cos(epi),ey=Math.sin(epi);
+  // ray paths
+  for(const ray of rays){
+    const {path}=posAt(ray,simT);
+    ctx.beginPath();path.forEach(([x,y],i)=>i?ctx.lineTo(X(x),Y(y)):ctx.moveTo(X(x),Y(y)));
+    ctx.lineJoin='round';
+    ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=4.5;ctx.stroke();
+    ctx.strokeStyle=COL[ray.type];ctx.lineWidth=2.2;ctx.stroke();
+  }
+  // bend points of P waves
+  let bent=null;
+  for(const ray of rays){
+    if(ray.type!=='P')continue;
+    for(const g of ray.segs.slice(1)){
+      if(simT<g.t0)break;
+      ctx.beginPath();ctx.arc(X(g.x0),Y(g.y0),3.5,0,7);ctx.fillStyle='#fff200';ctx.fill();ctx.lineWidth=1.2;ctx.strokeStyle='#000';ctx.stroke();
+      if(!bent&&g.L===1)bent=g;
+    }
+  }
+  // stops and arrivals
+  for(const ray of rays){
+    const e=ray.end;if(!e||simT<e.t)continue;
+    if(e.kind==='stop'){
+      ctx.strokeStyle='#000';ctx.lineWidth=5;const x=X(e.x),y=Y(e.y),k=6;ctx.beginPath();ctx.moveTo(x-k,y-k);ctx.lineTo(x+k,y+k);ctx.moveTo(x+k,y-k);ctx.lineTo(x-k,y+k);ctx.stroke();ctx.strokeStyle=COL.S;ctx.lineWidth=2.5;
+      ctx.beginPath();ctx.moveTo(x-k,y-k);ctx.lineTo(x+k,y+k);ctx.moveTo(x+k,y-k);ctx.lineTo(x-k,y+k);ctx.stroke();
+    }else{
+      const a=Math.atan2(e.y,e.x),o=ray.type==='P'?1.02:1.07;
+      ctx.beginPath();ctx.moveTo(X(Math.cos(a)*o),Y(Math.sin(a)*o));ctx.lineTo(X(Math.cos(a)*(o+.045)),Y(Math.sin(a)*(o+.045)));
+      ctx.strokeStyle=COL[ray.type];ctx.lineWidth=3;ctx.stroke();
+    }
+  }
+  // heads
+  for(const ray of rays){
+    const {head}=posAt(ray,simT);if(!head)continue;
+    ctx.beginPath();ctx.arc(X(head[0]),Y(head[1]),5,0,7);
+    ctx.fillStyle=COL[ray.type];ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#000';ctx.stroke();
+  }
+  if(bent){const a=Math.atan2(bent.y0,bent.x0);pill('نفذت الأمواج الأولية لكن انحنت قليلًا',X(Math.cos(a)*(RC+0.1)),Y(Math.sin(a)*(RC+0.1)),'#000','#fff200')}
+  if(rays.some(r=>r.type==='S'&&r.end&&r.end.kind==='stop'&&simT>=r.end.t))pill('هنا توقفت الثانوية',X(Math.cos(epi)*(RC+0.14)),Y(Math.sin(epi)*(RC+0.14)),'#fff','#a3007a');
+  // layer labels
+  const lab=(t,ang,r,fg,bg)=>pill(t,X(Math.cos(epi+ang)*r),Y(Math.sin(epi+ang)*r),fg,bg);
+  lab('الستار (صلب)',2.3,0.77,'#fff','rgba(60,15,5,.82)');
+  lab('اللب الخارجي (سائل)',Math.PI,0.37,'#111','rgba(255,240,200,.92)');
+  lab('اللب الداخلي (صلب)',0,0,'#111','rgba(255,255,255,.92)');
+  lab('القشرة',-2.3,1.0,'#fff','rgba(70,40,20,.92)');
+  // epicenter
+  const px=X(ex),py=Y(ey);
+  if(running&&simT<0.25){ctx.beginPath();ctx.arc(px,py,8+simT*120,0,7);ctx.strokeStyle='rgba(239,68,68,'+(1-simT*4)+')';ctx.lineWidth=3;ctx.stroke()}
+  ctx.beginPath();ctx.arc(px,py,8,0,7);ctx.fillStyle='#ef4444';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke();
+  pill('مركز الزلزال',X(ex*1.13),Y(ey*1.13),'#fff','#ef4444');
+}
+
+let evI=0;
+function tick(now){
+  if(!running)return;
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  simT+=dt*0.033*(slow?0.4:1);
+  while(evI<events.length&&simT>=events[evI].t){$('status').innerHTML=events[evI].m;evI++}
+  const Tmax=Math.max(...rays.map(r=>r.T));
+  if(simT>=Tmax){simT=Tmax;running=false;done=true;finish()}
+  draw();
+  if(running)requestAnimationFrame(tick);
+}
+function finish(){
+  const m={both:'انتهى الزلزال. لاحظي: <b>الأولية</b> وصلت إلى الجهة الأخرى من الأرض، و<b>الثانوية</b> لم تصل إليها لأنها توقفت عند اللب الخارجي السائل.',
+    P:'انتهى الزلزال. نفذت الأمواج الأولية في كل الطبقات حتى الجهة الأخرى من الأرض، لأنها تنتقل في الصلب والسائل، لكنها انحنت قليلًا عند اللب.',
+    S:'انتهى الزلزال. الأمواج الثانوية لم تصل إلى الجهة الأخرى من الأرض. هذا هو الدليل على أن اللب الخارجي <b>سائل</b>.'};
+  $('status').innerHTML=m[mode];
+}
+function quake(){
+  build();simT=0;evI=0;done=false;running=true;last=performance.now();
+  $('hint').style.display='none';
+  $('status').innerHTML='<b>حدث زلزال!</b> الأمواج تنتقل الآن في القشرة والستار الصلبين.';
+  requestAnimationFrame(tick);
+}
+function setMode(m){mode=m;for(const [id,v] of [['mBoth','both'],['mP','P'],['mS','S']])$(id).setAttribute('aria-pressed',v===m);rays=[];done=false;running=false;draw();$('status').textContent='اضغطي «زلزال!» أو اضغطي على الأرض.'}
+$('mBoth').onclick=()=>setMode('both');$('mP').onclick=()=>setMode('P');$('mS').onclick=()=>setMode('S');
+$('go').onclick=quake;
+$('slow').onclick=()=>{slow=!slow;$('slow').setAttribute('aria-pressed',slow)};
+$('clr').onclick=()=>{rays=[];running=false;done=false;draw();$('status').textContent='اختاري نوع الأمواج، ثم اضغطي «زلزال!».'};
+cv.addEventListener('pointerdown',e=>{
+  const b=cv.getBoundingClientRect(),x=e.clientX-b.left-cx,y=e.clientY-b.top-cy;
+  if(Math.hypot(x,y)<4)return;
+  epi=Math.atan2(y,x);quake();
+});
+const ro=new ResizeObserver(size);ro.observe(cv);
+
+// quiz
+const Q=[
+  {q:'أيّ الأمواج الزلزالية تنتقل في المواد الصلبة فقط؟',o:['الأمواج الأولية','الأمواج الثانوية','الأمواج السطحية'],a:1,e:'الثانوية تنتقل في المواد الصلبة فقط.'},
+  {q:'انقطعت الأمواج الثانوية عند اللب الخارجي. ماذا يدل ذلك؟',o:['أنه صلب','أنه سائل','أنه فارغ'],a:1,e:'الثانوية لا تنتقل في السوائل، إذن اللب الخارجي سائل.'},
+  {q:'أيّ أنواع الأمواج الزلزالية أسرع؟',o:['الأمواج الأولية','الأمواج الثانوية','الأمواج السطحية'],a:0,e:'الأولية أسرع الأنواع الثلاثة.'},
+  {q:'تزداد سرعة الأمواج الزلزالية عندما تصل إلى اللب الداخلي. ماذا يدل ذلك؟',o:['أنه سائل','أنه صلب','أنه غاز'],a:1,e:'زيادة السرعة تدل على أن اللب الداخلي صلب.'}
+];
+let ans={};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function renderQ(){
+  $('qs').innerHTML=Q.map((x,i)=>'<div class="q"><p>'+(i+1)+'. '+x.q+'</p><div class="opts">'+x.o.map((o,j)=>{
+    const cls=ans[i]===undefined?'':(j===x.a?'right':(ans[i]===j?'wrong':''));
+    return '<button data-q="'+i+'" data-o="'+j+'" class="'+cls+'"'+(ans[i]!==undefined?' disabled':'')+'>'+o+'</button>'}).join('')+
+    '</div><div class="fb">'+(ans[i]===undefined?'':(ans[i]===x.a?'أحسنتِ! ':'ليس تمامًا. ')+x.e)+'</div></div>').join('');
+  const all=Object.keys(ans).length===Q.length;
+  $('report').hidden=!all;
+  if(all){
+    const ok=Q.filter((x,i)=>ans[i]===x.a).length,nm=$('nm').value.trim()||'بدون اسم',gp=$('gp').value||'بدون مجموعة';
+    $('rep').innerHTML='<p class="big">'+esc(nm)+' · '+esc(gp)+'</p><p class="big">النتيجة: '+ok+' من '+Q.length+'</p><ul>'+
+      Q.map((x,i)=>'<li>سؤال '+(i+1)+': '+(ans[i]===x.a?'صحيح':'خطأ')+'</li>').join('')+'</ul>';
+  }
+}
+function reportText(){
+  const ok=Q.filter((x,i)=>ans[i]===x.a).length;
+  return ($('nm').value.trim()||'بدون اسم')+' - '+($('gp').value||'بدون مجموعة')+' - النتيجة '+ok+' من '+Q.length+' ('+Q.map((x,i)=>'س'+(i+1)+(ans[i]===x.a?' صح':' خطأ')).join('، ')+')';
+}
+$('qs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(!$('nm').value.trim()){$('nm').focus();$('nm').placeholder='اكتبي اسمك أولًا';return}
+  ans[+b.dataset.q]=+b.dataset.o;renderQ()});
+$('nm').addEventListener('input',renderQ);$('gp').addEventListener('change',renderQ);
+const C=window.LAB_CONFIG||{},online=!!(C.url&&C.key);
+let sent=false;
+async function send(){
+  if(sent)return;sent=true;
+  if(!online){$('copy').hidden=false;$('copied').textContent='اضغطي «نسخ النتيجة» والصقيها في عمود مجموعتك على Padlet.';return}
+  $('copied').textContent='جارٍ إرسال نتيجتك للمعلمة...';
+  const ok=Q.filter((x,i)=>ans[i]===x.a).length;
+  try{
+    const r=await fetch(C.url.replace(/\/$/,'')+'/rest/v1/results',{method:'POST',headers:{apikey:C.key,Authorization:'Bearer '+C.key,'Content-Type':'application/json',Prefer:'return=minimal'},
+      body:JSON.stringify({name:$('nm').value.trim().slice(0,60),grp:$('gp').value||'بدون مجموعة',score:ok,total:Q.length,answers:Q.map((x,i)=>ans[i]===x.a?1:0).join('')})});
+    if(!r.ok)throw 0;
+    $('copied').textContent='✓ وصلت نتيجتك للمعلمة.';
+  }catch(e){sent=false;$('copy').hidden=false;$('copied').textContent='لم يصل الإرسال (تأكدي من الإنترنت). اضغطي «نسخ النتيجة» والصقيها في Padlet.';}
+}
+new MutationObserver(()=>{if(!$('report').hidden)send()}).observe($('report'),{attributes:true});
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(reportText());$('copied').textContent='تم النسخ. الصقيها الآن في عمود مجموعتك على Padlet.'}catch(e){$('copied').textContent='لم يعمل النسخ. اكتبي النتيجة كما تظهر أعلاه في Padlet.'}};
+$('reset').onclick=()=>{ans={};sent=false;$('copy').hidden=true;$('nm').value='';$('gp').value='';$('copied').textContent='';renderQ();$('nm').focus()};
+renderQ();
+// teacher view
+const QN=['تنتقل في الصلبة فقط','دليل أن اللب الخارجي سائل','الأسرع','دليل أن اللب الداخلي صلب'];
+let pin='',timer=null;
+$('tOpen').onclick=()=>{if(!online){$('pinForm').hidden=false;$('pinMsg').textContent='لم تُربط قاعدة البيانات بعد.';return}$('pinForm').hidden=!$('pinForm').hidden;$('pin').focus()};
+async function fetchRes(p){
+  const r=await fetch(C.url.replace(/\/$/,'')+'/rest/v1/rpc/get_results',{method:'POST',headers:{apikey:C.key,Authorization:'Bearer '+C.key,'Content-Type':'application/json'},body:JSON.stringify({p})});
+  if(!r.ok)throw 0;return r.json();
+}
+$('pinForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(!online)return;
+  const p=$('pin').value.trim();$('pinMsg').textContent='...';
+  try{
+    const [chk]=await Promise.all([fetch(C.url.replace(/\/$/,'')+'/rest/v1/rpc/check_pin',{method:'POST',headers:{apikey:C.key,Authorization:'Bearer '+C.key,'Content-Type':'application/json'},body:JSON.stringify({p})}).then(r=>r.ok?r.json():false)]);
+    if(chk!==true){$('pinMsg').textContent='الرقم السري غير صحيح.';return}
+    pin=p;$('pin').value='';$('pinForm').hidden=true;$('pinMsg').textContent='';$('teacher').hidden=false;$('teacher').scrollIntoView({behavior:'smooth'});
+    loadT();clearInterval(timer);timer=setInterval(loadT,5000);
+  }catch(err){$('pinMsg').textContent='تعذّر الاتصال.'}
+});
+$('tClose').onclick=()=>{clearInterval(timer);pin='';$('teacher').hidden=true};
+async function loadT(){
+  try{showT(await fetchRes(pin));$('tMsg').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-SA')}
+  catch(e){$('tMsg').textContent='تعذّر الاتصال، سأحاول مرة أخرى.'}
+}
+function showT(rows){
+  const n=rows.length,avg=n?(rows.reduce((a,r)=>a+r.score,0)/n).toFixed(1):0;
+  $('sum').innerHTML='<div>عدد الطالبات: '+n+'</div><div>متوسط الدرجة: '+avg+' من 4</div>';
+  const g={};rows.forEach(r=>(g[r.grp]=g[r.grp]||[]).push(r));
+  $('groups').innerHTML=Object.keys(g).sort().map(k=>'<div class="g"><h3>'+esc(k)+'</h3>'+g[k].map(r=>
+    '<div class="row"><span><b>'+esc(r.name)+'</b><br><span class="rq">'+String(r.answers||'').split('').map((c,i)=>'<span class="'+(c==='1'?'ok':'no')+'">س'+(i+1)+(c==='1'?' ✓':' ✗')+'</span>').join(' ')+'</span></span><b>'+esc(r.score)+' من '+esc(r.total)+'</b></div>').join('')+'</div>').join('')||'<p>لم تصل نتائج اليوم بعد.</p>';
+  $('qstat').innerHTML='<h3>نسبة الإجابة الصحيحة لكل سؤال</h3>'+QN.map((q,i)=>{const c=rows.filter(r=>(r.answers||'')[i]==='1').length,p=n?Math.round(c/n*100):0;
+    return '<div>س'+(i+1)+': '+q+' ('+p+'%)</div><div class="bar"><i style="width:'+p+'%"></i></div>'}).join('');
+}
+}
+</script>
+</body>
+</html>
