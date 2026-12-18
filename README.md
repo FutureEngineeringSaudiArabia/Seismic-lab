@@ -7,4 +7,4 @@
 - `config.js`: رابط قاعدة البيانات (Supabase) ومفتاحها العام.
 - `setup.sql`: إنشاء جدول النتائج مرة واحدة.
 
-لحذف النتائج: Supabase > Table Editor > results.
+لحذف النتائج: Supabase > Table Editor > seismic_lab_results.
