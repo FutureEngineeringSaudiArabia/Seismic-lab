@@ -363,7 +363,7 @@ async function send(){
   $('copied').textContent='جارٍ إرسال نتيجتك للمعلمة...';
   const ok=Q.filter((x,i)=>ans[i]===x.a).length;
   try{
-    const r=await fetch(C.url.replace(/\/$/,'')+'/rest/v1/seismic_lab_results',{method:'POST',headers:{apikey:C.key,Authorization:'Bearer '+C.key,'Content-Type':'application/json',Prefer:'return=minimal'},
+    const r=await fetch(C.url.replace(/\/$/,'')+'/rest/v1/seismic_lab_results',{method:'POST',headers:{apikey:C.key,'Content-Type':'application/json',Prefer:'return=minimal'},
       body:JSON.stringify({name:$('nm').value.trim().slice(0,60),grp:$('gp').value||'بدون مجموعة',score:ok,total:Q.length,answers:Q.map((x,i)=>ans[i]===x.a?1:0).join('')})});
     if(!r.ok)throw 0;
     $('copied').textContent='✓ وصلت نتيجتك للمعلمة.';
@@ -378,14 +378,14 @@ const QN=['تنتقل في الصلبة فقط','دليل أن اللب الخا
 let pin='',timer=null;
 $('tOpen').onclick=()=>{if(!online){$('pinForm').hidden=false;$('pinMsg').textContent='لم تُربط قاعدة البيانات بعد.';return}$('pinForm').hidden=!$('pinForm').hidden;$('pin').focus()};
 async function fetchRes(p){
-  const r=await fetch(C.url.replace(/\/$/,'')+'/rest/v1/rpc/seismic_lab_get_results',{method:'POST',headers:{apikey:C.key,Authorization:'Bearer '+C.key,'Content-Type':'application/json'},body:JSON.stringify({p})});
+  const r=await fetch(C.url.replace(/\/$/,'')+'/rest/v1/rpc/seismic_lab_get_results',{method:'POST',headers:{apikey:C.key,'Content-Type':'application/json'},body:JSON.stringify({p})});
   if(!r.ok)throw 0;return r.json();
 }
 $('pinForm').addEventListener('submit',async e=>{
   e.preventDefault();if(!online)return;
   const p=$('pin').value.trim();$('pinMsg').textContent='...';
   try{
-    const [chk]=await Promise.all([fetch(C.url.replace(/\/$/,'')+'/rest/v1/rpc/seismic_lab_check_pin',{method:'POST',headers:{apikey:C.key,Authorization:'Bearer '+C.key,'Content-Type':'application/json'},body:JSON.stringify({p})}).then(r=>r.ok?r.json():false)]);
+    const [chk]=await Promise.all([fetch(C.url.replace(/\/$/,'')+'/rest/v1/rpc/seismic_lab_check_pin',{method:'POST',headers:{apikey:C.key,'Content-Type':'application/json'},body:JSON.stringify({p})}).then(r=>r.ok?r.json():false)]);
     if(chk!==true){$('pinMsg').textContent='الرقم السري غير صحيح.';return}
     pin=p;$('pin').value='';$('pinForm').hidden=true;$('pinMsg').textContent='';$('teacher').hidden=false;$('teacher').scrollIntoView({behavior:'smooth'});
     loadT();clearInterval(timer);timer=setInterval(loadT,5000);

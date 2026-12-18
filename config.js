@@ -1,6 +1,5 @@
-// ضعي هنا رابط مشروع Supabase ومفتاحه العام (anon public key).
-// إذا بقيا فارغين، يعمل المعمل وتنسخ الطالبة نتيجتها إلى Padlet بدل الإرسال.
+// رابط مشروع Supabase ومفتاحه العام (publishable). هذا المفتاح آمن للنشر.
 window.LAB_CONFIG = {
-  url: "",
-  key: ""
+  url: "https://vxuqglzgmctxoqhgspxr.supabase.co",
+  key: "sb_publishable_MypBsvKHZ8DCxJs85RaF7w_7ECOEUfH"
 };
