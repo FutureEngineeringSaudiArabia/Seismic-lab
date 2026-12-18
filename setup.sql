@@ -14,6 +14,7 @@ create table seismic_lab_results (
 );
 alter table seismic_lab_results enable row level security;
 -- الطالبات يضفن نتائجهن فقط، ولا يستطعن قراءة نتائج غيرهن
+grant insert on seismic_lab_results to anon;
 create policy "seismic_lab students add" on seismic_lab_results for insert to anon with check (true);
 
 create table seismic_lab_settings (pin text not null);
