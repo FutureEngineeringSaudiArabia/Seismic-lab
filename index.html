@@ -134,11 +134,12 @@ textarea{font:inherit;font-size:17px;color:var(--ink);background:var(--panel);bo
 </section>
 
 <section class="quiz" id="quizSec">
-  <h2 id="qTitle">تقرير المحققة: 5 أسئلة</h2>
+  <h2 id="qTitle">أسئلة المعمل للمجموعة: 5 أسئلة</h2>
+  <p class="sub" id="qGroup">أجيبي مع مجموعتك: اختاري رقم المجموعة ثم أجبن معًا.</p>
   <p class="sub" id="qIntro" hidden>أجيبي وحدكِ عن 3 أسئلة قبل أن تخرجي من الحصة.</p>
   <div class="who">
-    <label for="nm">اسمك<input id="nm" autocomplete="off" placeholder="اكتبي اسمك"></label>
-    <label for="gp">مجموعتك<select id="gp"><option value="">اختاري</option><option>المجموعة 1</option><option>المجموعة 2</option><option>المجموعة 3</option></select></label>
+    <label for="nm" id="nmWrap">اسمك<input id="nm" autocomplete="off" placeholder="اكتبي اسمك"></label>
+    <label for="gp">المجموعة<select id="gp"><option value="">اختاري</option><option>المجموعة 1</option><option>المجموعة 2</option><option>المجموعة 3</option></select></label>
   </div>
   <div class="qs" id="qs"></div>
   <div class="report" id="report" hidden>
@@ -392,7 +393,7 @@ exit:[
   {q:'يشبه الستار في ثمرة الخوخ:',o:['القشرة الرقيقة','الجزء الرطب الذي نأكله','البذرة'],a:1,e:'الستار أكبر نطاق، مثل الجزء الرطب السميك في الخوخة.'},
   {q:'كلما زاد العمق داخل الأرض:',o:['تزداد الحرارة والضغط','تقل الحرارة','لا تتغير الحرارة ولا الضغط'],a:0,e:'الحرارة والضغط يزدادان مع العمق، كما في رسمي الشكل 3.'}
 ]};
-const TITLE={lab:'تقرير المحققة: 5 أسئلة',exit:'بطاقة الخروج'};
+const TITLE={lab:'أسئلة المعمل للمجموعة: 5 أسئلة',exit:'بطاقة الخروج'};
 let set='lab',Q=SETS.lab;
 const ansBy={lab:{},exit:{}},sentBy={lab:false,exit:false};
 let ans=ansBy.lab;
@@ -405,17 +406,19 @@ function renderQ(){
   const all=Object.keys(ans).length===Q.length;
   $('report').hidden=!all;
   if(all){
-    const ok=Q.filter((x,i)=>ans[i]===x.a).length,nm=$('nm').value.trim()||'بدون اسم',gp=$('gp').value||'بدون مجموعة';
-    $('rep').innerHTML='<p class="big">'+esc(nm)+' · '+esc(gp)+'</p><p class="big">النتيجة: '+ok+' من '+Q.length+'</p><ul>'+
+    const ok=Q.filter((x,i)=>ans[i]===x.a).length;
+    $('rep').innerHTML='<p class="big">'+esc(who())+'</p><p class="big">النتيجة: '+ok+' من '+Q.length+'</p><ul>'+
       Q.map((x,i)=>'<li>سؤال '+(i+1)+': '+(ans[i]===x.a?'صحيح':'خطأ')+'</li>').join('')+'</ul>';
   }
 }
+function who(){const g=$('gp').value||'بدون مجموعة';return set==='lab'?g:($('nm').value.trim()||'بدون اسم')+' · '+g}
 function reportText(){
   const ok=Q.filter((x,i)=>ans[i]===x.a).length;
-  return ($('nm').value.trim()||'بدون اسم')+' - '+($('gp').value||'بدون مجموعة')+' - النتيجة '+ok+' من '+Q.length+' ('+Q.map((x,i)=>'س'+(i+1)+(ans[i]===x.a?' صح':' خطأ')).join('، ')+')';
+  return who()+' - النتيجة '+ok+' من '+Q.length+' ('+Q.map((x,i)=>'س'+(i+1)+(ans[i]===x.a?' صح':' خطأ')).join('، ')+')';
 }
 $('qs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
-  if(!$('nm').value.trim()){$('nm').focus();$('nm').placeholder='اكتبي اسمك أولًا';return}
+  if(!$('gp').value){$('gp').focus();$('gp').style.borderColor='#fbbf24';return}
+  if(set==='exit'&&!$('nm').value.trim()){$('nm').focus();$('nm').placeholder='اكتبي اسمك أولًا';return}
   ans[+b.dataset.q]=+b.dataset.o;renderQ()});
 $('nm').addEventListener('input',renderQ);$('gp').addEventListener('change',renderQ);
 const C=window.LAB_CONFIG||{},online=!!(C.url&&C.key);
@@ -426,20 +429,20 @@ async function send(){
   const ok=sQ.filter((x,i)=>sAns[i]===x.a).length;
   try{
     const r=await fetch(C.url.replace(/\/$/,'')+'/rest/v1/seismic_lab_results',{method:'POST',headers:{apikey:C.key,'Content-Type':'application/json',Prefer:'return=minimal'},
-      body:JSON.stringify({name:$('nm').value.trim().slice(0,60),grp:$('gp').value||'بدون مجموعة',score:ok,total:sQ.length,answers:sQ.map((x,i)=>sAns[i]===x.a?1:0).join('')})});
+      body:JSON.stringify({name:(sQ===SETS.lab?($('gp').value||'بدون مجموعة'):$('nm').value.trim()).slice(0,60),grp:$('gp').value||'بدون مجموعة',score:ok,total:sQ.length,answers:sQ.map((x,i)=>sAns[i]===x.a?1:0).join('')})});
     if(!r.ok)throw 0;
     $('copied').textContent='✓ وصلت نتيجتك للمعلمة.';
   }catch(e){sentBy[set]=false;$('copy').hidden=false;$('copied').textContent='لم يصل الإرسال (تأكدي من الإنترنت). اضغطي «نسخ النتيجة» والصقيها في Padlet.';}
 }
 new MutationObserver(()=>{if(!$('report').hidden)send()}).observe($('report'),{attributes:true});
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(reportText());$('copied').textContent='تم النسخ. الصقيها الآن في عمود مجموعتك على Padlet.'}catch(e){$('copied').textContent='لم يعمل النسخ. اكتبي النتيجة كما تظهر أعلاه في Padlet.'}};
-$('reset').onclick=()=>{for(const k in ansBy){ansBy[k]={};sentBy[k]=false}ans=ansBy[set];$('copy').hidden=true;$('nm').value='';$('gp').value='';$('copied').textContent='';renderQ();$('nm').focus()};
+$('reset').onclick=()=>{ansBy[set]={};sentBy[set]=false;ans=ansBy[set];$('copy').hidden=true;if(set==='exit'){$('nm').value='';$('nm').focus()}$('copied').textContent='';renderQ()};
 function setTab(t){
   $('tabLab').setAttribute('aria-pressed',t==='lab');$('tabExit').setAttribute('aria-pressed',t==='exit');$('tabPeer').setAttribute('aria-pressed',t==='peer');
   $('labSec').hidden=t!=='lab';$('quizSec').hidden=t==='peer';$('peerSec').hidden=t!=='peer';
   if(t==='peer')return;
   set=t;Q=SETS[t];ans=ansBy[t];
-  $('qTitle').textContent=TITLE[t];$('qIntro').hidden=t!=='exit';
+  $('qTitle').textContent=TITLE[t];$('qIntro').hidden=t!=='exit';$('nmWrap').hidden=t==='lab';$('reset').textContent=t==='lab'?'إعادة الأسئلة':'طالبة جديدة';$('qGroup').hidden=t!=='lab';
   $('copy').hidden=true;$('copied').textContent=sentBy[t]?'✓ وصلت نتيجتك للمعلمة.':'';
   renderQ();
 }
@@ -517,10 +520,10 @@ function showT(all){
   if(pv){$('peerT').innerHTML=peerRows.length?peerRows.map(evHTML).join(''):'<p>لم تصل تقييمات بعد.</p>';return}
   const QN=QNS[tv],rows=all.filter(r=>r.total===QN.length);
   const n=rows.length,avg=n?(rows.reduce((a,r)=>a+r.score,0)/n).toFixed(1):0;
-  $('sum').innerHTML='<div>عدد الطالبات: '+n+'</div><div>متوسط الدرجة: '+avg+' من '+QN.length+'</div>';
+  $('sum').innerHTML='<div>'+(tv==='lab'?'عدد إجابات المجموعات: ':'عدد الطالبات: ')+n+'</div><div>متوسط الدرجة: '+avg+' من '+QN.length+'</div>';
   const g={};rows.forEach(r=>(g[r.grp]=g[r.grp]||[]).push(r));
   $('groups').innerHTML=Object.keys(g).sort().map(k=>'<div class="g"><h3>'+esc(k)+'</h3>'+g[k].map(r=>
-    '<div class="row"><span><b>'+esc(r.name)+'</b><br><span class="rq">'+String(r.answers||'').split('').map((c,i)=>'<span class="'+(c==='1'?'ok':'no')+'">س'+(i+1)+(c==='1'?' ✓':' ✗')+'</span>').join(' ')+'</span></span><b>'+esc(r.score)+' من '+esc(r.total)+'</b></div>').join('')+'</div>').join('')||'<p>لم تصل نتائج اليوم بعد.</p>';
+    '<div class="row"><span><b>'+(r.name===r.grp?'إجابة المجموعة':esc(r.name))+'</b><br><span class="rq">'+String(r.answers||'').split('').map((c,i)=>'<span class="'+(c==='1'?'ok':'no')+'">س'+(i+1)+(c==='1'?' ✓':' ✗')+'</span>').join(' ')+'</span></span><b>'+esc(r.score)+' من '+esc(r.total)+'</b></div>').join('')+'</div>').join('')||'<p>لم تصل نتائج اليوم بعد.</p>';
   $('qstat').innerHTML='<h3>نسبة الإجابة الصحيحة لكل سؤال</h3>'+QN.map((q,i)=>{const c=rows.filter(r=>(r.answers||'')[i]==='1').length,p=n?Math.round(c/n*100):0;
     return '<div>س'+(i+1)+': '+q+' ('+p+'%)</div><div class="bar"><i style="width:'+p+'%"></i></div>'}).join('');
 }
