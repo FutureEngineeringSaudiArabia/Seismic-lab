@@ -137,7 +137,7 @@ textarea{resize:vertical}
 <form class="pin" id="pinForm" hidden><input id="pin" type="password" inputmode="numeric" placeholder="الرقم السري" aria-label="الرقم السري"><button>دخول</button><span id="pinMsg"></span></form>
 <section id="teacher" hidden>
   <h2>نتائج اليوم</h2>
-  <div class="tabs"><button id="tvX" aria-selected="true">بطاقة الخروج</button><button id="tvP" aria-selected="false">تقييم المجموعات</button></div>
+  <div class="tabs"><button id="tvX" aria-selected="true">بطاقة الخروج</button><button id="tvP" aria-selected="false">تقييم المجموعات</button><button id="tvT" aria-selected="false">المهمتان ١ و٢</button></div>
   <div id="tOut"></div>
   <p class="sub" id="tMsg"></p>
   <button id="tClose">إغلاق</button>
@@ -178,10 +178,10 @@ function draw(){
 $("check1").onclick=()=>{
  const left=EL.filter(e=>!place[e[0]]);const fb=$("fb1");fb.hidden=false;
  if(left.length){fb.className="fb try";fb.textContent="بقي "+AR(left.length)+" عناصر لم ترتّبيها بعد.";return}
- tries1++;const wrong=EL.filter(e=>place[e[0]]!==e[3]);
- if(!wrong.length){done1=true;fb.className="fb good";fb.innerHTML="أحسنتنّ! كل العناصر في عائلاتها الصحيحة"+(tries1>1?" بعد التعديل.":" من أول محاولة.")+" انتقلن إلى المهمة ٢.";draw();return}
+ tries1++;const wrong=EL.filter(e=>place[e[0]]!==e[3]);const sv1=saveTask(1,EL.length-wrong.length,EL.length,EL.map(e=>place[e[0]]===e[3]?1:0).join(""),tries1);
+ if(!wrong.length){done1=true;fb.className="fb good";fb.innerHTML="أحسنتنّ! كل العناصر في عائلاتها الصحيحة"+(tries1>1?" بعد التعديل.":" من أول محاولة.")+" انتقلن إلى المهمة ٢."+sv1;draw();return}
  fb.className="fb try";
- fb.innerHTML="صحيح: "+AR(EL.length-wrong.length)+" من "+AR(EL.length)+". عادت العناصر الخطأ إلى الأعلى: "+wrong.map(e=>e[1]).join("، ")+".<br>تلميح: ابحثن عن كل عنصر منها في أعمدة المجموعات في الكتاب (ص٥٣ وص٥٤ وص٥٥)، ثم رتّبنه وتحققن مرة أخرى.";
+ fb.innerHTML="صحيح: "+AR(EL.length-wrong.length)+" من "+AR(EL.length)+". عادت العناصر الخطأ إلى الأعلى: "+wrong.map(e=>e[1]).join("، ")+"."+sv1+"<br>تلميح: ابحثن عن كل عنصر منها في أعمدة المجموعات في الكتاب (ص٥٣ وص٥٤ وص٥٥)، ثم رتّبنه وتحققن مرة أخرى.";
  wrong.forEach(e=>delete place[e[0]]);draw();
 };
 draw();
@@ -212,8 +212,9 @@ $("check2").onclick=()=>{
   oe.querySelectorAll("button").forEach(b=>{if(b.getAttribute("aria-pressed")==="true")b.classList.add(re?"right":"wrong")});
   og.querySelectorAll("button").forEach(b=>{if(b.getAttribute("aria-pressed")==="true")b.classList.add(rg?"right":"wrong")});
   c.querySelector(".src").hidden=!(re&&rg);});
+ const sv2=saveTask(2,ok,MATS.length,MATS.map((m,i)=>ans[i].e===m.a&&ans[i].g===m.g?1:0).join(""),tries2);
  const g=$("grp").value||"مجموعتنا";
- rep.innerHTML=`<p class="big">${g}: ${AR(ok)} من ${AR(MATS.length)}</p>`+(ok===MATS.length?
+ rep.innerHTML=`<p class="big">${g}: ${AR(ok)} من ${AR(MATS.length)}</p>`+(sv2?`<p>${sv2}</p>`:"")+(ok===MATS.length?
   `<p>ممتاز! ${tries2>1?"عدّلتنّ إجاباتكن ونجحتنّ.":"كلها صحيحة من أول محاولة."} اقرأن الجملة 📖 تحت كل مادة: إنها من الكتاب.</p>`:
   `<p>الإجابات الحمراء تحتاج تعديلًا. ارجعن إلى الكتاب ص٥٣–٥٥ ثم غيّرنها واضغطن «تحققي» مرة أخرى.</p>`);
 };
@@ -222,7 +223,12 @@ const TABS=["t1","t2","t3","t4"];
 TABS.forEach(t=>$(t).onclick=()=>{TABS.forEach(x=>{const on=x===t;$(x).setAttribute("aria-selected",String(on));$("p"+x[1]).hidden=!on;});});
 // ---- database (same Supabase project as the seismic lab)
 const C=window.LAB_CONFIG||{},online=!!(C.url&&C.key);
-const PFX="عناصر: ";
+const PFX="عناصر: ",TPFX="عناصر-مهام: ";
+function saveTask(n,score,total,answers,tries){const g=$("grp").value;
+ if(!g)return " ⚠️ اخترن رقم مجموعتكن في أعلى الصفحة حتى تصل نتيجتكن إلى المعلمة.";
+ if(!online)return "";
+ api("seismic_lab_results",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({name:"مهمة "+AR(n)+" - محاولة "+AR(tries),grp:TPFX+g,score,total,answers})}).catch(()=>{});
+ return " (وصلت نتيجتكن إلى المعلمة)";}
 const api=(path,opt={})=>fetch(C.url.replace(/\/$/,"")+"/rest/v1/"+path,{...opt,headers:{apikey:C.key,"Content-Type":"application/json",...(opt.headers||{})}});
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const GN=["المجموعة ١","المجموعة ٢","المجموعة ٣","المجموعة ٤"];
@@ -279,7 +285,7 @@ $("xSend").onclick=async()=>{
   catch(e){xSent=false;$("xMsg").textContent="لم يصل الإرسال. تأكدي من الإنترنت وحاولي مرة أخرى."}
 };
 // ---- teacher view
-let pin="",timer=null,tv="x",rowsX=[],rowsP=[];
+let pin="",timer=null,tv="x",rowsX=[],rowsP=[],rowsT=[];
 $("tOpen").onclick=()=>{$("pinForm").hidden=!$("pinForm").hidden;$("pin").focus();};
 $("pinForm").addEventListener("submit",async e=>{e.preventDefault();if(!online){$("pinMsg").textContent="لا يوجد اتصال بقاعدة البيانات.";return}
   const p=$("pin").value.trim();$("pinMsg").textContent="...";
@@ -289,15 +295,19 @@ $("pinForm").addEventListener("submit",async e=>{e.preventDefault();if(!online){
   catch(err){$("pinMsg").textContent="تعذّر الاتصال."}
 });
 $("tClose").onclick=()=>{clearInterval(timer);pin="";$("teacher").hidden=true};
-$("tvX").onclick=()=>{tv="x";$("tvX").setAttribute("aria-selected","true");$("tvP").setAttribute("aria-selected","false");showT()};
-$("tvP").onclick=()=>{tv="p";$("tvP").setAttribute("aria-selected","true");$("tvX").setAttribute("aria-selected","false");showT()};
+[["tvX","x"],["tvP","p"],["tvT","t"]].forEach(([id,v])=>$(id).onclick=()=>{tv=v;["tvX","tvP","tvT"].forEach(b=>$(b).setAttribute("aria-selected",String(b===id)));showT()});
 async function loadT(){
   try{const [a,b]=await Promise.all([api("rpc/seismic_lab_get_results",{method:"POST",body:JSON.stringify({p:pin})}),api("seismic_lab_peer?select=*&order=created_at.asc")]);
-    if(!a.ok)throw 0;rowsX=(await a.json()).filter(r=>String(r.grp||"").startsWith(PFX));rowsP=b.ok?(await b.json()).filter(r=>String(r.from_grp).startsWith(PFX)):[];
+    if(!a.ok)throw 0;const all=await a.json();rowsX=all.filter(r=>String(r.grp||"").startsWith(PFX));rowsT=all.filter(r=>String(r.grp||"").startsWith(TPFX));rowsP=b.ok?(await b.json()).filter(r=>String(r.from_grp).startsWith(PFX)):[];
     showT();$("tMsg").textContent="آخر تحديث: "+new Date().toLocaleTimeString("ar-SA");}
   catch(e){$("tMsg").textContent="تعذّر الاتصال، سأحاول مرة أخرى."}
 }
 function showT(){
+  if(tv==="t"){const GN=["المجموعة ١","المجموعة ٢","المجموعة ٣","المجموعة ٤"];
+    const cell=(g,n,items)=>{const rs=rowsT.filter(r=>r.grp===TPFX+g&&String(r.name).startsWith("مهمة "+AR(n)));if(!rs.length)return "<div>المهمة "+AR(n)+": لم تُرسل بعد</div>";
+      const r=rs[rs.length-1],wr=String(r.answers||"").split("").map((c,i)=>c==="1"?null:items[i]).filter(Boolean);
+      return '<div class="row"><span><b>المهمة '+AR(n)+"</b> (عدد المحاولات: "+AR(rs.length)+")"+(wr.length?' <span class="no">تحتاج مراجعة: '+esc(wr.join("، "))+"</span>":' <span class="ok">كلها صحيحة ✓</span>')+"</span><b>"+AR(r.score)+" من "+AR(r.total)+"</b></div>";};
+    $("tOut").innerHTML=GN.map(g=>'<div class="g"><h3>'+g+"</h3>"+cell(g,1,EL.map(e=>e[1]))+cell(g,2,MATS.map(m=>m.t))+"</div>").join("");return}
   if(tv==="p"){$("tOut").innerHTML=rowsP.length?rowsP.map(evHTML).join(""):"<p>لم تصل تقييمات بعد.</p>";return}
   const n=rowsX.length,avg=n?(rowsX.reduce((s,r)=>s+r.score,0)/n).toFixed(1):0;
   const g={};rowsX.forEach(r=>(g[r.grp]=g[r.grp]||[]).push(r));
