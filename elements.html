@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>معمل العناصر الممثلة</title>
+<script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -19,7 +20,7 @@ h2{font-size:24px;line-height:1.25;margin:0 0 8px}
 button{font:inherit;color:inherit;border-radius:12px;border:2px solid var(--line);background:var(--panel);min-height:48px;padding:6px 14px;cursor:pointer}
 button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 select{font:inherit;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:12px;min-height:48px;padding:6px 12px}
-.tabs{display:flex;gap:8px;margin:0 0 16px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 16px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
 .tabs button{flex:1;font-weight:700}
 .tabs button[aria-selected=true]{background:var(--gold);color:#1a1300;border-color:var(--gold)}
 .who{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:0 0 16px}
@@ -57,6 +58,21 @@ select{font:inherit;color:var(--ink);background:var(--panel);border:2px solid va
 .report{margin-top:18px;background:var(--gold);color:#1a1300;border-radius:16px;padding:16px}
 .report .big{font-size:26px;font-weight:800;margin:0 0 6px}
 footer{margin-top:24px;color:var(--mute);font-size:14px}
+input,textarea{font:inherit;font-size:17px;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:12px;min-height:48px;padding:6px 12px;width:100%}
+textarea{resize:vertical}
+.crit{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.crit p{margin:0 0 8px;font-weight:700}
+.lbl{display:grid;gap:4px;font-weight:700;margin:10px 0}
+.msg{margin-top:10px;min-height:1.4em;font-weight:700}
+.ev{background:var(--gold);color:#1a1300;border-radius:14px;padding:14px;margin-top:10px}.ev p{margin:4px 0}.ev .big{font-size:20px;font-weight:800}
+.tbtn{background:transparent;border:1px dashed var(--line);color:var(--mute);font-size:15px;min-height:44px;margin-top:24px}
+.pin{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.pin input{width:140px}
+#teacher{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
+.sum{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}.sum div{background:var(--gold);color:#1a1300;border-radius:14px;padding:10px 16px;font-weight:800;font-size:20px}
+.g{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}.g h3{margin:0 0 6px}
+.row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.ok{color:#4ade80}.no{color:#f87171}
+.bar{height:14px;background:var(--line);border-radius:7px;overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:#14b8a6}
 </style>
 </head>
 <body>
@@ -73,6 +89,8 @@ footer{margin-top:24px;color:var(--mute);font-size:14px}
 <div class="tabs" role="tablist">
   <button role="tab" id="t1" aria-selected="true" aria-controls="p1">المهمة ١: رتّبي العائلات</button>
   <button role="tab" id="t2" aria-selected="false" aria-controls="p2">المهمة ٢: عنصر في بيتنا</button>
+  <button role="tab" id="t3" aria-selected="false" aria-controls="p3">تقييم المجموعات</button>
+  <button role="tab" id="t4" aria-selected="false" aria-controls="p4">بطاقة الخروج</button>
 </div>
 
 <section id="p1" role="tabpanel" aria-labelledby="t1">
@@ -90,6 +108,38 @@ footer{margin-top:24px;color:var(--mute);font-size:14px}
   <div class="mats" id="mats"></div>
   <button class="go" id="check2">تحققي</button>
   <div class="report" id="rep" hidden></div>
+</section>
+
+<section id="p3" role="tabpanel" aria-labelledby="t3" hidden>
+  <h2>تقييم المجموعات: نجمة وأمنية</h2>
+  <div class="steps"><b>ماذا نقيّم؟</b> منشور المجموعة التالية على Padlet (قرار «مهندسة المنتجات»). مجموعتنا تقيّم: <b id="toG">اختاري مجموعتكن في الأعلى</b>.</div>
+  <div id="crit"></div>
+  <label class="lbl">⭐ نجمة: شيء أعجبنا في منشورهن<textarea id="pStar" rows="2" maxlength="300"></textarea></label>
+  <label class="lbl">💡 أمنية: شيء نقترح تحسينه<textarea id="pWish" rows="2" maxlength="300"></textarea></label>
+  <button class="go" id="pSend">أرسلي التقييم</button>
+  <div class="msg" id="pMsg" role="status"></div>
+  <h2 style="margin-top:24px">التقييم الذي وصل مجموعتنا</h2>
+  <button id="pLoad">اعرضي تقييمنا</button>
+  <div id="pOut" role="status"></div>
+</section>
+
+<section id="p4" role="tabpanel" aria-labelledby="t4" hidden>
+  <h2>بطاقة الخروج: ٣ أسئلة</h2>
+  <div class="steps">أجيبي وحدك، ثم اضغطي «أرسلي». تصل إجابتك إلى المعلمة.</div>
+  <label class="lbl">اسمي<input id="nm" maxlength="60" autocomplete="off"></label>
+  <div class="mats" id="xq"></div>
+  <button class="go" id="xSend">أرسلي</button>
+  <div class="msg" id="xMsg" role="status"></div>
+</section>
+
+<button class="tbtn" id="tOpen">صفحة المعلمة</button>
+<form class="pin" id="pinForm" hidden><input id="pin" type="password" inputmode="numeric" placeholder="الرقم السري" aria-label="الرقم السري"><button>دخول</button><span id="pinMsg"></span></form>
+<section id="teacher" hidden>
+  <h2>نتائج اليوم</h2>
+  <div class="tabs"><button id="tvX" aria-selected="true">بطاقة الخروج</button><button id="tvP" aria-selected="false">تقييم المجموعات</button></div>
+  <div id="tOut"></div>
+  <p class="sub" id="tMsg"></p>
+  <button id="tClose">إغلاق</button>
 </section>
 
 <footer>المتوسطة الأولى بالتحلية · إشراف المعلمة هيفاء الحربي</footer>
@@ -169,7 +219,93 @@ $("check2").onclick=()=>{
   `<p>الإجابات الحمراء تحتاج تعديلًا. ارجعن إلى الكتاب ص٥٣–٥٥ ثم غيّرنها واضغطن «تحققي» مرة أخرى.</p>`);
 };
 // tabs
-["t1","t2"].forEach(t=>$(t).onclick=()=>{["t1","t2"].forEach(x=>{const on=x===t;$(x).setAttribute("aria-selected",String(on));$("p"+x[1]).hidden=!on;});});
+const TABS=["t1","t2","t3","t4"];
+TABS.forEach(t=>$(t).onclick=()=>{TABS.forEach(x=>{const on=x===t;$(x).setAttribute("aria-selected",String(on));$("p"+x[1]).hidden=!on;});});
+// ---- database (same Supabase project as the seismic lab)
+const C=window.LAB_CONFIG||{},online=!!(C.url&&C.key);
+const PFX="عناصر: ";
+const api=(path,opt={})=>fetch(C.url.replace(/\/$/,"")+"/rest/v1/"+path,{...opt,headers:{apikey:C.key,"Content-Type":"application/json",...(opt.headers||{})}});
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const GN=["المجموعة ١","المجموعة ٢","المجموعة ٣","المجموعة ٤"];
+const nextG=g=>GN[(GN.indexOf(g)+1)%4];
+$("grp").addEventListener("change",()=>{const g=$("grp").value;$("toG").textContent=g?nextG(g):"اختاري مجموعتكن في الأعلى";});
+// ---- peer assessment
+const CRIT=["العنصر المختار صحيح","رقم المجموعة صحيح","التعليل من الكتاب ومعه رقم الصفحة"];
+const LV=[[3,"٣ ممتاز"],[2,"٢ جيد"],[1,"١ يحتاج تحسينًا"]];
+let sc={};
+function renderCrit(){$("crit").innerHTML=CRIT.map((c,i)=>'<div class="crit"><p>'+AR(i+1)+". "+c+'</p><div class="opts">'+LV.map(([v,l])=>'<button data-c="'+i+'" data-v="'+v+'" aria-pressed="'+(sc[i]===v)+'">'+l+"</button>").join("")+"</div></div>").join("");}
+$("crit").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;sc[+b.dataset.c]=+b.dataset.v;renderCrit();});
+renderCrit();
+$("pSend").onclick=async()=>{
+  const f=$("grp").value,st=$("pStar").value.trim(),w=$("pWish").value.trim();
+  if(!f){$("pMsg").textContent="اختاري مجموعتكن في أعلى الصفحة.";$("grp").focus();return}
+  if(Object.keys(sc).length<3){$("pMsg").textContent="اختاري درجة لكل بند من البنود الثلاثة.";return}
+  if(!st||!w){$("pMsg").textContent="اكتبي النجمة والأمنية.";return}
+  if(!online){$("pMsg").textContent="لا يوجد اتصال بقاعدة البيانات. استخدمي البطاقة الورقية.";return}
+  $("pMsg").textContent="جارٍ الإرسال...";$("pSend").disabled=true;
+  try{const r=await api("seismic_lab_peer",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({from_grp:PFX+f,to_grp:PFX+nextG(f),s1:sc[0],s2:sc[1],s3:sc[2],star:st.slice(0,300),wish:w.slice(0,300)})});
+    if(!r.ok)throw 0;$("pMsg").textContent="✓ وصل تقييمكن إلى "+nextG(f)+" وإلى المعلمة.";sc={};renderCrit();$("pStar").value="";$("pWish").value="";}
+  catch(e){$("pMsg").textContent="لم يصل التقييم. تأكدي من الإنترنت وحاولي مرة أخرى."}
+  $("pSend").disabled=false;
+};
+const evHTML=r=>'<div class="ev"><p class="big">'+esc(String(r.from_grp).replace(PFX,""))+" قيّمت "+esc(String(r.to_grp).replace(PFX,""))+": "+AR((r.s1||0)+(r.s2||0)+(r.s3||0))+" من ٩</p>"+
+  CRIT.map((c,i)=>"<p>"+c+": <b>"+AR(r["s"+(i+1)])+"</b></p>").join("")+"<p>⭐ <b>نجمة:</b> "+esc(r.star)+"</p><p>💡 <b>أمنية:</b> "+esc(r.wish)+"</p></div>";
+$("pLoad").onclick=async()=>{
+  const g=$("grp").value;if(!g){$("pOut").textContent="اختاري مجموعتكن في أعلى الصفحة.";return}
+  if(!online){$("pOut").textContent="لا يوجد اتصال بقاعدة البيانات.";return}
+  $("pOut").textContent="...";
+  try{const r=await api("seismic_lab_peer?select=*&order=created_at.desc&limit=1&to_grp=eq."+encodeURIComponent(PFX+g));if(!r.ok)throw 0;const d=await r.json();
+    $("pOut").innerHTML=d.length?evHTML(d[0])+'<p class="msg">الآن عدّلن منشوركن على Padlet بحسب الأمنية.</p>':'<p class="msg">لم يصل تقييم لمجموعتكن بعد. انتظرن قليلًا ثم اضغطن مرة أخرى.</p>';}
+  catch(e){$("pOut").textContent="تعذّر الاتصال."}
+};
+// ---- exit card
+const XQ=[{q:"ما اسم عناصر المجموعة ١؟",o:["الفلزات القلوية","الفلزات القلوية الأرضية","عائلة البورون"],a:0},
+ {q:"أيهما أكثر كثافة وصلابة؟",o:["الفلزات القلوية","الفلزات القلوية الأرضية"],a:1},
+ {q:"السيليكون والجرمانيوم يستخدمان في صناعة الأجهزة الإلكترونية بوصفهما:",o:["فلزات قلوية","أشباه موصلات","غازات"],a:1}];
+const xa=[null,null,null];let xSent=false;
+XQ.forEach((x,i)=>{const c=document.createElement("div");c.className="mat";c.innerHTML="<p>"+AR(i+1)+") "+x.q+"</p>";const d=document.createElement("div");d.className="opts";
+  x.o.forEach((t,j)=>{const b=document.createElement("button");b.textContent=t;b.setAttribute("aria-pressed","false");b.onclick=()=>{if(xSent)return;xa[i]=j;d.querySelectorAll("button").forEach((y,k)=>y.setAttribute("aria-pressed",String(k===j)));};d.appendChild(b)});
+  c.appendChild(d);$("xq").appendChild(c)});
+$("xSend").onclick=async()=>{
+  if(xSent)return;const nm=$("nm").value.trim();
+  if(!nm){$("xMsg").textContent="اكتبي اسمك أولًا.";$("nm").focus();return}
+  if(!$("grp").value){$("xMsg").textContent="اختاري مجموعتك في أعلى الصفحة.";return}
+  if(xa.some(v=>v===null)){$("xMsg").textContent="أجيبي عن الأسئلة الثلاثة.";return}
+  const ok=XQ.filter((x,i)=>xa[i]===x.a).length;
+  document.querySelectorAll("#xq .opts").forEach((d,i)=>d.querySelectorAll("button").forEach((b,k)=>{if(k===xa[i])b.classList.add(k===XQ[i].a?"right":"wrong");}));
+  if(!online){$("xMsg").textContent="نتيجتك "+AR(ok)+" من ٣. لا يوجد اتصال، اكتبيها على بطاقة ورقية.";return}
+  xSent=true;$("xMsg").textContent="جارٍ الإرسال...";
+  try{const r=await api("seismic_lab_results",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({name:nm.slice(0,60),grp:PFX+$("grp").value,score:ok,total:3,answers:XQ.map((x,i)=>xa[i]===x.a?1:0).join("")})});
+    if(!r.ok)throw 0;$("xMsg").textContent="✓ وصلت إجابتك للمعلمة. نتيجتك "+AR(ok)+" من ٣.";}
+  catch(e){xSent=false;$("xMsg").textContent="لم يصل الإرسال. تأكدي من الإنترنت وحاولي مرة أخرى."}
+};
+// ---- teacher view
+let pin="",timer=null,tv="x",rowsX=[],rowsP=[];
+$("tOpen").onclick=()=>{$("pinForm").hidden=!$("pinForm").hidden;$("pin").focus();};
+$("pinForm").addEventListener("submit",async e=>{e.preventDefault();if(!online){$("pinMsg").textContent="لا يوجد اتصال بقاعدة البيانات.";return}
+  const p=$("pin").value.trim();$("pinMsg").textContent="...";
+  try{const r=await api("rpc/seismic_lab_check_pin",{method:"POST",body:JSON.stringify({p})});const ok=r.ok&&await r.json();
+    if(ok!==true){$("pinMsg").textContent="الرقم السري غير صحيح.";return}
+    pin=p;$("pin").value="";$("pinForm").hidden=true;$("pinMsg").textContent="";$("teacher").hidden=false;loadT();clearInterval(timer);timer=setInterval(loadT,5000);}
+  catch(err){$("pinMsg").textContent="تعذّر الاتصال."}
+});
+$("tClose").onclick=()=>{clearInterval(timer);pin="";$("teacher").hidden=true};
+$("tvX").onclick=()=>{tv="x";$("tvX").setAttribute("aria-selected","true");$("tvP").setAttribute("aria-selected","false");showT()};
+$("tvP").onclick=()=>{tv="p";$("tvP").setAttribute("aria-selected","true");$("tvX").setAttribute("aria-selected","false");showT()};
+async function loadT(){
+  try{const [a,b]=await Promise.all([api("rpc/seismic_lab_get_results",{method:"POST",body:JSON.stringify({p:pin})}),api("seismic_lab_peer?select=*&order=created_at.asc")]);
+    if(!a.ok)throw 0;rowsX=(await a.json()).filter(r=>String(r.grp||"").startsWith(PFX));rowsP=b.ok?(await b.json()).filter(r=>String(r.from_grp).startsWith(PFX)):[];
+    showT();$("tMsg").textContent="آخر تحديث: "+new Date().toLocaleTimeString("ar-SA");}
+  catch(e){$("tMsg").textContent="تعذّر الاتصال، سأحاول مرة أخرى."}
+}
+function showT(){
+  if(tv==="p"){$("tOut").innerHTML=rowsP.length?rowsP.map(evHTML).join(""):"<p>لم تصل تقييمات بعد.</p>";return}
+  const n=rowsX.length,avg=n?(rowsX.reduce((s,r)=>s+r.score,0)/n).toFixed(1):0;
+  const g={};rowsX.forEach(r=>(g[r.grp]=g[r.grp]||[]).push(r));
+  $("tOut").innerHTML='<div class="sum"><div>عدد الطالبات: '+AR(n)+"</div><div>المتوسط: "+AR(avg)+" من ٣</div></div>"+
+    Object.keys(g).sort().map(k=>'<div class="g"><h3>'+esc(k.replace(PFX,""))+"</h3>"+g[k].map(r=>'<div class="row"><span><b>'+esc(r.name)+"</b> "+String(r.answers||"").split("").map((c,i)=>'<span class="'+(c==="1"?"ok":"no")+'">س'+AR(i+1)+(c==="1"?"✓":"✗")+"</span>").join(" ")+"</span><b>"+AR(r.score)+" من ٣</b></div>").join("")+"</div>").join("")+
+    "<h3>نسبة الإجابة الصحيحة لكل سؤال</h3>"+XQ.map((x,i)=>{const c=rowsX.filter(r=>(r.answers||"")[i]==="1").length,p=n?Math.round(c/n*100):0;return "<div>س"+AR(i+1)+": "+x.q+" ("+AR(p)+"٪)</div><div class=\"bar\"><i style=\"width:"+p+"%\"></i></div>"}).join("");
+}
 </script>
 </body>
 </html>
