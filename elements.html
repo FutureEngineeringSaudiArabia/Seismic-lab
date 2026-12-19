@@ -73,7 +73,7 @@ textarea{resize:vertical}
 .row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
 .ok{color:#4ade80}.no{color:#f87171}
 .bar{height:14px;background:var(--line);border-radius:7px;overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:#14b8a6}
-@media (max-width:600px){.tabs{grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:10px}.tabs button{font-size:12.5px;min-height:44px;padding:4px 4px;line-height:1.2}h2{font-size:19px}.steps{font-size:14px;padding:8px 10px;margin-bottom:10px}}
+@media (max-width:600px){.tabs{grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:10px}.tabs button{font-size:12.5px;min-height:44px;padding:4px 4px;line-height:1.2}h2{font-size:19px}.steps{font-size:14px;padding:8px 10px;margin-bottom:10px}}
 </style>
 </head>
 <body>
@@ -88,27 +88,18 @@ textarea{resize:vertical}
 </div>
 
 <div class="tabs" role="tablist">
-  <button role="tab" id="t1" aria-selected="true" aria-controls="p1">المهمة ١: رتّبي العائلات</button>
-  <button role="tab" id="t2" aria-selected="false" aria-controls="p2">المهمة ٢: عنصر في بيتنا</button>
+  <button role="tab" id="t1" aria-selected="true" aria-controls="p1">المهمة: رتّبي العائلات</button>
   <button role="tab" id="t3" aria-selected="false" aria-controls="p3">تقييم المجموعات</button>
   <button role="tab" id="t4" aria-selected="false" aria-controls="p4">بطاقة الخروج</button>
 </div>
 
 <section id="p1" role="tabpanel" aria-labelledby="t1">
-  <h2>المهمة ١: ضعي كل عنصر في عائلته</h2>
-  <div class="steps"><b>كيف؟</b> ١) اضغطي على العنصر. ٢) اضغطي على العائلة التي ينتمي إليها. ٣) بعد ترتيب العناصر الثمانية اضغطي «تحققي». العنصر الخطأ يعود إلى الأعلى، فعدّليه وتحققي مرة أخرى.</div>
+  <h2>ضعي كل عنصر في عائلته (١٢ عنصرًا)</h2>
+  <div class="steps"><b>كيف؟</b> ١) اضغطي على العنصر. ٢) اضغطي على العائلة التي ينتمي إليها. ٣) بعد ترتيب العناصر الاثني عشر اضغطي «تحققي». العنصر الخطأ يعود إلى الأعلى، فعدّليه وتحققي مرة أخرى.</div>
   <div class="pool" id="pool" aria-label="العناصر"></div>
   <div class="fams" id="fams"></div>
   <button class="go" id="check1">تحققي</button>
   <div class="fb" id="fb1" hidden></div>
-</section>
-
-<section id="p2" role="tabpanel" aria-labelledby="t2" hidden>
-  <h2>المهمة ٢: ما العنصر الموجود في هذه المادة؟ وفي أي مجموعة؟</h2>
-  <div class="steps"><b>كيف؟</b> اختاري العنصر، ثم رقم المجموعة، ثم اضغطي «تحققي». الإجابة الخطأ تظهر بالأحمر، فغيّريها وتحققي مرة أخرى.</div>
-  <div class="mats" id="mats"></div>
-  <button class="go" id="check2">تحققي</button>
-  <div class="report" id="rep" hidden></div>
 </section>
 
 <section id="p3" role="tabpanel" aria-labelledby="t3" hidden>
@@ -137,7 +128,7 @@ textarea{resize:vertical}
 <form class="pin" id="pinForm" hidden><input id="pin" type="password" inputmode="numeric" placeholder="الرقم السري" aria-label="الرقم السري"><button>دخول</button><span id="pinMsg"></span></form>
 <section id="teacher" hidden>
   <h2>نتائج اليوم</h2>
-  <div class="tabs"><button id="tvX" aria-selected="true">بطاقة الخروج</button><button id="tvP" aria-selected="false">تقييم المجموعات</button><button id="tvT" aria-selected="false">المهمتان ١ و٢</button></div>
+  <div class="tabs"><button id="tvX" aria-selected="true">بطاقة الخروج</button><button id="tvP" aria-selected="false">تقييم المجموعات</button><button id="tvT" aria-selected="false">ترتيب العناصر</button></div>
   <div id="tOut"></div>
   <p class="sub" id="tMsg"></p>
   <button id="tClose">إغلاق</button>
@@ -148,10 +139,11 @@ textarea{resize:vertical}
 <script>
 const FAM={g1:{n:"المجموعة ١: الفلزات القلوية",c:"var(--g1)"},g2:{n:"المجموعة ٢: الفلزات القلوية الأرضية",c:"var(--g2)"},g13:{n:"المجموعة ١٣: عائلة البورون",c:"var(--g13)"},g14:{n:"المجموعة ١٤: مجموعة الكربون",c:"var(--g14)"}};
 const EL=[
- ["Li","ليثيوم",3,"g1"],["Na","صوديوم",11,"g1"],
- ["Mg","مغنيسيوم",12,"g2"],["Ca","كالسيوم",20,"g2"],
- ["B","بورون",5,"g13"],["Al","ألومنيوم",13,"g13"],
- ["C","كربون",6,"g14"],["Si","سيليكون",14,"g14"]];
+ ["Li","ليثيوم",3,"g1"],["Na","صوديوم",11,"g1"],["K","بوتاسيوم",19,"g1"],
+ ["Mg","مغنيسيوم",12,"g2"],["Ca","كالسيوم",20,"g2"],["Ba","باريوم",56,"g2"],
+ ["B","بورون",5,"g13"],["Al","ألومنيوم",13,"g13"],["Ga","جاليوم",31,"g13"],
+ ["C","كربون",6,"g14"],["Si","سيليكون",14,"g14"],["Pb","رصاص",82,"g14"]];
+const FK=["g1","g2","g13","g14"];
 const AR=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 const $=id=>document.getElementById(id);
 let place={},sel=null,tries1=0,done1=false;
@@ -178,48 +170,16 @@ function draw(){
 $("check1").onclick=()=>{
  const left=EL.filter(e=>!place[e[0]]);const fb=$("fb1");fb.hidden=false;
  if(left.length){fb.className="fb try";fb.textContent="بقي "+AR(left.length)+" عناصر لم ترتّبيها بعد.";return}
- tries1++;const wrong=EL.filter(e=>place[e[0]]!==e[3]);const sv1=saveTask(1,EL.length-wrong.length,EL.length,EL.map(e=>place[e[0]]===e[3]?1:0).join(""),tries1);
- if(!wrong.length){done1=true;fb.className="fb good";fb.innerHTML="أحسنتنّ! كل العناصر في عائلاتها الصحيحة"+(tries1>1?" بعد التعديل.":" من أول محاولة.")+" انتقلن إلى المهمة ٢."+sv1;draw();return}
+ tries1++;const wrong=EL.filter(e=>place[e[0]]!==e[3]);const per=FK.map(k=>EL.filter(e=>e[3]===k&&place[e[0]]===k).length);const sv1=saveTask(1,per.filter(c=>c===3).length,4,per.join(""),tries1);
+ if(!wrong.length){done1=true;fb.className="fb good";fb.innerHTML="أحسنتنّ! كل العناصر في عائلاتها الصحيحة"+(tries1>1?" بعد التعديل.":" من أول محاولة.")+" انتقلن إلى «تقييم المجموعات» حين تطلب المعلمة."+sv1;draw();return}
  fb.className="fb try";
  fb.innerHTML="صحيح: "+AR(EL.length-wrong.length)+" من "+AR(EL.length)+". عادت العناصر الخطأ إلى الأعلى: "+wrong.map(e=>e[1]).join("، ")+"."+sv1+"<br>تلميح: ابحثن عن كل عنصر منها في أعمدة المجموعات في الكتاب (ص٥٣ وص٥٤ وص٥٥)، ثم رتّبنه وتحققن مرة أخرى.";
  wrong.forEach(e=>delete place[e[0]]);draw();
 };
 draw();
 
-// ---- task 2
-const GR=["١","٢","١٣","١٤"];
-const MATS=[
- {i:"🧂",t:"ملح الطعام",ops:["صوديوم","ألومنيوم","كربون"],a:"صوديوم",g:"١",src:"ص٥٣: يوجد الصوديوم في كلوريد الصوديوم المعروف بملح الطعام."},
- {i:"🥫",t:"علبة المشروب الغازي",ops:["كربون","ألومنيوم","ليثيوم"],a:"ألومنيوم",g:"١٣",src:"ص٥٤: يُستخدم الألومنيوم في صناعة علب المشروبات الغازية."},
- {i:"✏️",t:"قلم الرصاص (الجرافيت)",ops:["رصاص","كربون","صوديوم"],a:"كربون",g:"١٤",src:"ص٥٥: للكربون أشكال مختلفة، منها الماس والجرافيت."},
- {i:"⏳",t:"الرمل",ops:["سيليكون","ألومنيوم","بوتاسيوم"],a:"سيليكون",g:"١٤",src:"ص٥٥: يحتوي الرمل على الكوارتز الذي يتكوّن من الأكسجين والسيليكون."}];
-const ans=MATS.map(()=>({e:null,g:null}));let tries2=0;
-function opts(arr,key,idx){const d=document.createElement("div");d.className="opts";
- arr.forEach(v=>{const b=document.createElement("button");b.textContent=key==="g"?"المجموعة "+v:v;b.setAttribute("aria-pressed","false");
-  b.onclick=()=>{ans[idx][key]=v;d.querySelectorAll("button").forEach(x=>{x.setAttribute("aria-pressed",String(x===b));x.classList.remove("right","wrong")});$("rep").hidden=true;};
-  d.appendChild(b)});return d}
-MATS.forEach((m,i)=>{const c=document.createElement("div");c.className="mat";
- c.innerHTML=`<div class="ico" aria-hidden="true">${m.i}</div><p>${AR(i+1)}) ${m.t}</p>`;
- c.appendChild(opts(shuffle(m.ops),"e",i));const q=document.createElement("div");q.className="q2";q.textContent="في أي مجموعة يقع هذا العنصر؟";c.appendChild(q);
- c.appendChild(opts(GR,"g",i));const s=document.createElement("div");s.className="q2 src";s.hidden=true;s.textContent="📖 "+m.src;c.appendChild(s);
- $("mats").appendChild(c)});
-$("check2").onclick=()=>{
- const rep=$("rep");rep.hidden=false;
- if(ans.some(a=>!a.e||!a.g)){rep.innerHTML='<p class="big">أكملي كل الإجابات أولًا</p>';return}
- tries2++;let ok=0;
- document.querySelectorAll("#mats .mat").forEach((c,i)=>{const [oe,og]=c.querySelectorAll(".opts");const m=MATS[i];
-  const re=ans[i].e===m.a,rg=ans[i].g===m.g;if(re&&rg)ok++;
-  oe.querySelectorAll("button").forEach(b=>{if(b.getAttribute("aria-pressed")==="true")b.classList.add(re?"right":"wrong")});
-  og.querySelectorAll("button").forEach(b=>{if(b.getAttribute("aria-pressed")==="true")b.classList.add(rg?"right":"wrong")});
-  c.querySelector(".src").hidden=!(re&&rg);});
- const sv2=saveTask(2,ok,MATS.length,MATS.map((m,i)=>ans[i].e===m.a&&ans[i].g===m.g?1:0).join(""),tries2);
- const g=$("grp").value||"مجموعتنا";
- rep.innerHTML=`<p class="big">${g}: ${AR(ok)} من ${AR(MATS.length)}</p>`+(sv2?`<p>${sv2}</p>`:"")+(ok===MATS.length?
-  `<p>ممتاز! ${tries2>1?"عدّلتنّ إجاباتكن ونجحتنّ.":"كلها صحيحة من أول محاولة."} اقرأن الجملة 📖 تحت كل مادة: إنها من الكتاب.</p>`:
-  `<p>الإجابات الحمراء تحتاج تعديلًا. ارجعن إلى الكتاب ص٥٣–٥٥ ثم غيّرنها واضغطن «تحققي» مرة أخرى.</p>`);
-};
 // tabs
-const TABS=["t1","t2","t3","t4"];
+const TABS=["t1","t3","t4"];
 TABS.forEach(t=>$(t).onclick=()=>{TABS.forEach(x=>{const on=x===t;$(x).setAttribute("aria-selected",String(on));$("p"+x[1]).hidden=!on;});});
 // ---- database (same Supabase project as the seismic lab)
 const C=window.LAB_CONFIG||{},online=!!(C.url&&C.key);
@@ -304,10 +264,11 @@ async function loadT(){
 }
 function showT(){
   if(tv==="t"){const GN=["المجموعة ١","المجموعة ٢","المجموعة ٣","المجموعة ٤"];
-    const cell=(g,n,items)=>{const rs=rowsT.filter(r=>r.grp===TPFX+g&&String(r.name).startsWith("مهمة "+AR(n)));if(!rs.length)return "<div>المهمة "+AR(n)+": لم تُرسل بعد</div>";
-      const r=rs[rs.length-1],wr=String(r.answers||"").split("").map((c,i)=>c==="1"?null:items[i]).filter(Boolean);
-      return '<div class="row"><span><b>المهمة '+AR(n)+"</b> (عدد المحاولات: "+AR(rs.length)+")"+(wr.length?' <span class="no">تحتاج مراجعة: '+esc(wr.join("، "))+"</span>":' <span class="ok">كلها صحيحة ✓</span>')+"</span><b>"+AR(r.score)+" من "+AR(r.total)+"</b></div>";};
-    $("tOut").innerHTML=GN.map(g=>'<div class="g"><h3>'+g+"</h3>"+cell(g,1,EL.map(e=>e[1]))+cell(g,2,MATS.map(m=>m.t))+"</div>").join("");return}
+    const FN=["المجموعة ١","المجموعة ٢","المجموعة ١٣","المجموعة ١٤"];
+    const cell=g=>{const rs=rowsT.filter(r=>r.grp===TPFX+g&&String(r.name).startsWith("مهمة ١"));if(!rs.length)return "<div>لم تُرسل بعد</div>";
+      const r=rs[rs.length-1],d=String(r.answers||"").split("").map(Number),ok=d.reduce((a,b)=>a+b,0),wr=FN.filter((f,i)=>d[i]!==3);
+      return '<div class="row"><span>(عدد المحاولات: '+AR(rs.length)+")"+(wr.length?' <span class="no">تحتاج مراجعة: '+esc(wr.join("، "))+"</span>":' <span class="ok">كلها صحيحة ✓</span>')+"</span><b>"+AR(ok)+" من ١٢</b></div>";};
+    $("tOut").innerHTML=GN.map(g=>'<div class="g"><h3>'+g+"</h3>"+cell(g)+"</div>").join("");return}
   if(tv==="p"){$("tOut").innerHTML=rowsP.length?rowsP.map(evHTML).join(""):"<p>لم تصل تقييمات بعد.</p>";return}
   const n=rowsX.length,avg=n?(rowsX.reduce((s,r)=>s+r.score,0)/n).toFixed(1):0;
   const g={};rowsX.forEach(r=>(g[r.grp]=g[r.grp]||[]).push(r));
