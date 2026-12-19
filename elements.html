@@ -104,7 +104,7 @@ textarea{resize:vertical}
 
 <section id="p3" role="tabpanel" aria-labelledby="t3" hidden>
   <h2>تقييم المجموعات: نجمة وأمنية</h2>
-  <div class="steps"><b>ماذا نقيّم؟</b> منشور المجموعة التالية على Padlet (قرار «مهندسة المنتجات»). مجموعتنا تقيّم: <b id="toG">اختاري مجموعتكن في الأعلى</b>.</div>
+  <div class="steps"><b>ماذا نقيّم؟</b> منشور المجموعة التالية على Padlet (صورة بطاقة هوية العائلة + جملة المنتج). مجموعتنا تقيّم: <b id="toG">اختاري مجموعتكن في الأعلى</b>.</div>
   <div id="crit"></div>
   <label class="lbl">⭐ نجمة: شيء أعجبنا في منشورهن<textarea id="pStar" rows="2" maxlength="300"></textarea></label>
   <label class="lbl">💡 أمنية: شيء نقترح تحسينه<textarea id="pWish" rows="2" maxlength="300"></textarea></label>
@@ -195,7 +195,7 @@ const GN=["المجموعة ١","المجموعة ٢","المجموعة ٣","ا�
 const nextG=g=>GN[(GN.indexOf(g)+1)%4];
 $("grp").addEventListener("change",()=>{const g=$("grp").value;$("toG").textContent=g?nextG(g):"اختاري مجموعتكن في الأعلى";});
 // ---- peer assessment
-const CRIT=["العنصر المختار صحيح","رقم المجموعة صحيح","التعليل من الكتاب ومعه رقم الصفحة"];
+const CRIT=["بطاقة هوية العائلة كاملة وصحيحة","العنصر المختار للمنتج ورقم مجموعته صحيحان","السبب خاصية العنصر"];
 const LV=[[3,"٣ ممتاز"],[2,"٢ جيد"],[1,"١ يحتاج تحسينًا"]];
 let sc={};
 function renderCrit(){$("crit").innerHTML=CRIT.map((c,i)=>'<div class="crit"><p>'+AR(i+1)+". "+c+'</p><div class="opts">'+LV.map(([v,l])=>'<button data-c="'+i+'" data-v="'+v+'" aria-pressed="'+(sc[i]===v)+'">'+l+"</button>").join("")+"</div></div>").join("");}
