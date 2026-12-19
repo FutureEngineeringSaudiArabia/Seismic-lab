@@ -27,21 +27,21 @@ select{font:inherit;color:var(--ink);background:var(--panel);border:2px solid va
 .who label{display:grid;gap:4px;font-weight:700;flex:1 1 220px}
 .steps{background:var(--panel);border-radius:14px;padding:10px 14px;margin:0 0 14px;color:var(--mute)}
 .steps b{color:var(--ink)}
-.pool{display:flex;flex-wrap:wrap;gap:10px;min-height:84px;background:var(--panel);border:2px dashed var(--line);border-radius:16px;padding:10px;margin-bottom:14px}
-.el{display:grid;place-items:center;width:84px;height:84px;border-radius:12px;background:#f3f4f8;color:#111;border:3px solid transparent;padding:4px;line-height:1.1;font-weight:700}
-.el .z{font-size:13px;align-self:start;justify-self:start}
-.el .s{font-size:26px;font-weight:800}
-.el .n{font-size:13px}
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:64px;background:var(--panel);border:2px dashed var(--line);border-radius:16px;padding:10px;margin-bottom:14px}
+.el{display:grid;place-items:center;width:60px;height:60px;border-radius:10px;background:#f3f4f8;color:#111;border:3px solid transparent;padding:2px;line-height:1.1;font-weight:700}
+.el .z{font-size:11px;align-self:start;justify-self:start}
+.el .s{font-size:20px;font-weight:800}
+.el .n{font-size:11px}
 .el[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 4px #fbbf2466;transform:scale(1.05)}
 .el.right{border-color:var(--ok)}
 .el.wrong{border-color:var(--bad);animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 @media (prefers-reduced-motion:reduce){.el.wrong{animation:none}}
-.fams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
-.fam{border-radius:16px;padding:10px;min-height:170px;background:var(--panel);border:3px solid var(--c);text-align:start;display:flex;flex-direction:column;gap:8px;align-items:stretch}
-.fam h3{margin:0;font-size:20px;color:var(--c)}
+.fams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.fam{border-radius:16px;padding:8px;min-height:110px;background:var(--panel);border:3px solid var(--c);text-align:start;display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.fam h3{margin:0;font-size:16px;color:var(--c)}
 .fam .slots{display:flex;flex-wrap:wrap;gap:8px}
-.fam .slots .el{width:70px;height:70px}.fam .slots .el .s{font-size:22px}
+.fam .slots .el{width:52px;height:52px}.fam .slots .el .s{font-size:17px}.fam .slots .el .z,.fam .slots .el .n{font-size:9px}
 .go{background:var(--gold);color:#1a1300;border-color:var(--gold);font-weight:800;font-size:20px;width:100%;margin-top:14px}
 .fb{margin-top:14px;background:var(--panel);border-radius:14px;padding:12px 14px;font-size:18px}
 .fb.good{background:#14532d}.fb.try{background:#4c1d1d}
@@ -73,6 +73,7 @@ textarea{resize:vertical}
 .row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
 .ok{color:#4ade80}.no{color:#f87171}
 .bar{height:14px;background:var(--line);border-radius:7px;overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:#14b8a6}
+@media (max-width:600px){.tabs{grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:10px}.tabs button{font-size:12.5px;min-height:44px;padding:4px 4px;line-height:1.2}h2{font-size:19px}.steps{font-size:14px;padding:8px 10px;margin-bottom:10px}}
 </style>
 </head>
 <body>
@@ -95,7 +96,7 @@ textarea{resize:vertical}
 
 <section id="p1" role="tabpanel" aria-labelledby="t1">
   <h2>المهمة ١: ضعي كل عنصر في عائلته</h2>
-  <div class="steps"><b>كيف؟</b> ١) اضغطي على العنصر. ٢) اضغطي على العائلة التي ينتمي إليها. ٣) بعد ترتيب الـ ١٢ عنصرًا اضغطي «تحققي». العنصر الخطأ يعود إلى الأعلى، فعدّليه وتحققي مرة أخرى.</div>
+  <div class="steps"><b>كيف؟</b> ١) اضغطي على العنصر. ٢) اضغطي على العائلة التي ينتمي إليها. ٣) بعد ترتيب العناصر الثمانية اضغطي «تحققي». العنصر الخطأ يعود إلى الأعلى، فعدّليه وتحققي مرة أخرى.</div>
   <div class="pool" id="pool" aria-label="العناصر"></div>
   <div class="fams" id="fams"></div>
   <button class="go" id="check1">تحققي</button>
@@ -147,10 +148,10 @@ textarea{resize:vertical}
 <script>
 const FAM={g1:{n:"المجموعة ١: الفلزات القلوية",c:"var(--g1)"},g2:{n:"المجموعة ٢: الفلزات القلوية الأرضية",c:"var(--g2)"},g13:{n:"المجموعة ١٣: عائلة البورون",c:"var(--g13)"},g14:{n:"المجموعة ١٤: مجموعة الكربون",c:"var(--g14)"}};
 const EL=[
- ["Li","ليثيوم",3,"g1"],["Na","صوديوم",11,"g1"],["K","بوتاسيوم",19,"g1"],
- ["Mg","مغنيسيوم",12,"g2"],["Ca","كالسيوم",20,"g2"],["Ba","باريوم",56,"g2"],
- ["B","بورون",5,"g13"],["Al","ألومنيوم",13,"g13"],["Ga","جاليوم",31,"g13"],
- ["C","كربون",6,"g14"],["Si","سيليكون",14,"g14"],["Pb","رصاص",82,"g14"]];
+ ["Li","ليثيوم",3,"g1"],["Na","صوديوم",11,"g1"],
+ ["Mg","مغنيسيوم",12,"g2"],["Ca","كالسيوم",20,"g2"],
+ ["B","بورون",5,"g13"],["Al","ألومنيوم",13,"g13"],
+ ["C","كربون",6,"g14"],["Si","سيليكون",14,"g14"]];
 const AR=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 const $=id=>document.getElementById(id);
 let place={},sel=null,tries1=0,done1=false;
@@ -180,7 +181,7 @@ $("check1").onclick=()=>{
  tries1++;const wrong=EL.filter(e=>place[e[0]]!==e[3]);
  if(!wrong.length){done1=true;fb.className="fb good";fb.innerHTML="أحسنتنّ! كل العناصر في عائلاتها الصحيحة"+(tries1>1?" بعد التعديل.":" من أول محاولة.")+" انتقلن إلى المهمة ٢.";draw();return}
  fb.className="fb try";
- fb.innerHTML="صحيح: "+AR(12-wrong.length)+" من ١٢. عادت العناصر الخطأ إلى الأعلى: "+wrong.map(e=>e[1]).join("، ")+".<br>تلميح: ابحثن عن كل عنصر منها في أعمدة المجموعات في الكتاب (ص٥٣ وص٥٤ وص٥٥)، ثم رتّبنه وتحققن مرة أخرى.";
+ fb.innerHTML="صحيح: "+AR(EL.length-wrong.length)+" من "+AR(EL.length)+". عادت العناصر الخطأ إلى الأعلى: "+wrong.map(e=>e[1]).join("، ")+".<br>تلميح: ابحثن عن كل عنصر منها في أعمدة المجموعات في الكتاب (ص٥٣ وص٥٤ وص٥٥)، ثم رتّبنه وتحققن مرة أخرى.";
  wrong.forEach(e=>delete place[e[0]]);draw();
 };
 draw();
@@ -189,11 +190,9 @@ draw();
 const GR=["١","٢","١٣","١٤"];
 const MATS=[
  {i:"🧂",t:"ملح الطعام",ops:["صوديوم","ألومنيوم","كربون"],a:"صوديوم",g:"١",src:"ص٥٣: يوجد الصوديوم في كلوريد الصوديوم المعروف بملح الطعام."},
- {i:"🍌",t:"الموز",ops:["بوتاسيوم","سيليكون","بورون"],a:"بوتاسيوم",g:"١",src:"ص٥٣: الصوديوم والبوتاسيوم موجودان بكميات قليلة في البطاطا والموز."},
  {i:"🥫",t:"علبة المشروب الغازي",ops:["كربون","ألومنيوم","ليثيوم"],a:"ألومنيوم",g:"١٣",src:"ص٥٤: يُستخدم الألومنيوم في صناعة علب المشروبات الغازية."},
  {i:"✏️",t:"قلم الرصاص (الجرافيت)",ops:["رصاص","كربون","صوديوم"],a:"كربون",g:"١٤",src:"ص٥٥: للكربون أشكال مختلفة، منها الماس والجرافيت."},
- {i:"⏳",t:"الرمل",ops:["سيليكون","ألومنيوم","بوتاسيوم"],a:"سيليكون",g:"١٤",src:"ص٥٥: يحتوي الرمل على الكوارتز الذي يتكوّن من الأكسجين والسيليكون."},
- {i:"🔋",t:"بطارية الكاميرا",ops:["ليثيوم","رصاص","جاليوم"],a:"ليثيوم",g:"١",src:"ص٥٣: يوجد الليثيوم في بطاريات الليثيوم المستعملة في الكاميرات."}];
+ {i:"⏳",t:"الرمل",ops:["سيليكون","ألومنيوم","بوتاسيوم"],a:"سيليكون",g:"١٤",src:"ص٥٥: يحتوي الرمل على الكوارتز الذي يتكوّن من الأكسجين والسيليكون."}];
 const ans=MATS.map(()=>({e:null,g:null}));let tries2=0;
 function opts(arr,key,idx){const d=document.createElement("div");d.className="opts";
  arr.forEach(v=>{const b=document.createElement("button");b.textContent=key==="g"?"المجموعة "+v:v;b.setAttribute("aria-pressed","false");
@@ -208,7 +207,7 @@ $("check2").onclick=()=>{
  const rep=$("rep");rep.hidden=false;
  if(ans.some(a=>!a.e||!a.g)){rep.innerHTML='<p class="big">أكملي كل الإجابات أولًا</p>';return}
  tries2++;let ok=0;
- document.querySelectorAll(".mat").forEach((c,i)=>{const [oe,og]=c.querySelectorAll(".opts");const m=MATS[i];
+ document.querySelectorAll("#mats .mat").forEach((c,i)=>{const [oe,og]=c.querySelectorAll(".opts");const m=MATS[i];
   const re=ans[i].e===m.a,rg=ans[i].g===m.g;if(re&&rg)ok++;
   oe.querySelectorAll("button").forEach(b=>{if(b.getAttribute("aria-pressed")==="true")b.classList.add(re?"right":"wrong")});
   og.querySelectorAll("button").forEach(b=>{if(b.getAttribute("aria-pressed")==="true")b.classList.add(rg?"right":"wrong")});
