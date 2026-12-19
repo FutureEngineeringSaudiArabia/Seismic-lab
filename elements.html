@@ -42,6 +42,7 @@ select{font:inherit;color:var(--ink);background:var(--panel);border:2px solid va
 .fam h3{margin:0;font-size:16px;color:var(--c)}
 .fam .slots{display:flex;flex-wrap:wrap;gap:8px}
 .fam .slots .el{width:52px;height:52px}.fam .slots .el .s{font-size:17px}.fam .slots .el .z,.fam .slots .el .n{font-size:9px}
+.snd{display:inline-block;min-height:40px;padding:4px 12px;font-size:14px;margin:0 0 10px}
 .go{background:var(--gold);color:#1a1300;border-color:var(--gold);font-weight:800;font-size:20px;width:100%;margin-top:14px}
 .fb{margin-top:14px;background:var(--panel);border-radius:14px;padding:12px 14px;font-size:18px}
 .fb.good{background:#14532d}.fb.try{background:#4c1d1d}
@@ -79,6 +80,7 @@ textarea{resize:vertical}
 <body>
 <main>
 <h1>معمل العناصر الممثلة</h1>
+<button id="snd" class="snd" aria-pressed="true" aria-label="الأصوات">🔊 الصوت يعمل</button>
 <p class="sub">المجموعات ١ و٢ و١٣ و١٤ من الجدول الدوري. كل المعلومات من كتاب العلوم، الصف الثالث المتوسط، الدرس ٢.</p>
 
 <div class="who">
@@ -144,6 +146,17 @@ const EL=[
  ["B","بورون",5,"g13"],["Al","ألومنيوم",13,"g13"],["Ga","جاليوم",31,"g13"],
  ["C","كربون",6,"g14"],["Si","سيليكون",14,"g14"],["Pb","رصاص",82,"g14"]];
 const FK=["g1","g2","g13","g14"];
+// ---- sounds (Web Audio, no files)
+let AC=null,SND=localStorage.getItem("elSnd")!=="0";
+function tone(f,t0,d,type,vol){const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;
+ g.gain.setValueAtTime(0.0001,AC.currentTime+t0);g.gain.exponentialRampToValueAtTime(vol||0.25,AC.currentTime+t0+0.02);g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+t0+d);
+ o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+t0);o.stop(AC.currentTime+t0+d+0.05);}
+function sfx(k){if(!SND)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();
+ if(k==="tap")tone(660,0,0.08,"sine",0.15);
+ else if(k==="drop")tone(520,0,0.1,"triangle",0.2),tone(780,0.07,0.12,"triangle",0.2);
+ else if(k==="wrong")tone(220,0,0.22,"square",0.12),tone(180,0.2,0.3,"square",0.12);
+ else if(k==="right")tone(660,0,0.15),tone(880,0.12,0.25);
+ else if(k==="win")[523,659,784,1047].forEach((f,i)=>tone(f,i*0.13,i===3?0.6:0.2,"triangle",0.25));}catch(e){}}
 const AR=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 const $=id=>document.getElementById(id);
 let place={},sel=null,tries1=0,done1=false;
@@ -152,7 +165,7 @@ const order=shuffle(EL);
 function chip(e){const b=document.createElement("button");b.className="el";b.dataset.s=e[0];b.setAttribute("aria-pressed","false");
  b.setAttribute("aria-label",e[1]+"، العدد الذري "+e[2]);
  b.innerHTML=`<span class="z">${AR(e[2])}</span><span class="s">${e[0]}</span><span class="n">${e[1]}</span>`;
- b.onclick=ev=>{ev.stopPropagation();if(done1)return;sel=sel===e[0]?null:e[0];draw();};return b}
+ b.onclick=ev=>{ev.stopPropagation();if(done1)return;sel=sel===e[0]?null:e[0];sfx("tap");draw();};return b}
 function draw(){
  const pool=$("pool");pool.innerHTML="";
  order.filter(e=>!place[e[0]]).forEach(e=>pool.appendChild(chip(e)));
@@ -160,7 +173,7 @@ function draw(){
  const fams=$("fams");fams.innerHTML="";
  Object.keys(FAM).forEach(k=>{const f=document.createElement("button");f.className="fam";f.style.setProperty("--c",FAM[k].c);
   f.innerHTML=`<h3>${FAM[k].n}</h3><div class="slots"></div>`;
-  f.onclick=()=>{if(sel&&!done1){place[sel]=k;sel=null;$("fb1").hidden=true;draw();}};
+  f.onclick=()=>{if(sel&&!done1){place[sel]=k;sel=null;$("fb1").hidden=true;sfx("drop");draw();}};
   const sl=f.querySelector(".slots");
   order.filter(e=>place[e[0]]===k).forEach(e=>{const c=chip(e);if(c.dataset.res)c.classList.add(c.dataset.res);sl.appendChild(c);
    c.onclick=ev=>{ev.stopPropagation();if(done1)return;if(sel&&sel!==e[0]){place[sel]=k;sel=null;}else{delete place[e[0]];sel=e[0];}draw();};});
@@ -171,8 +184,8 @@ $("check1").onclick=()=>{
  const left=EL.filter(e=>!place[e[0]]);const fb=$("fb1");fb.hidden=false;
  if(left.length){fb.className="fb try";fb.textContent="بقي "+AR(left.length)+" عناصر لم ترتّبيها بعد.";return}
  tries1++;const wrong=EL.filter(e=>place[e[0]]!==e[3]);const per=FK.map(k=>EL.filter(e=>e[3]===k&&place[e[0]]===k).length);const sv1=saveTask(1,per.filter(c=>c===3).length,4,per.join(""),tries1);
- if(!wrong.length){done1=true;fb.className="fb good";fb.innerHTML="أحسنتنّ! كل العناصر في عائلاتها الصحيحة"+(tries1>1?" بعد التعديل.":" من أول محاولة.")+" انتقلن إلى «تقييم المجموعات» حين تطلب المعلمة."+sv1;draw();return}
- fb.className="fb try";
+ if(!wrong.length){done1=true;sfx("win");fb.className="fb good";fb.innerHTML="أحسنتنّ! كل العناصر في عائلاتها الصحيحة"+(tries1>1?" بعد التعديل.":" من أول محاولة.")+" انتقلن إلى «تقييم المجموعات» حين تطلب المعلمة."+sv1;draw();return}
+ fb.className="fb try";sfx("wrong");
  fb.innerHTML="صحيح: "+AR(EL.length-wrong.length)+" من "+AR(EL.length)+". عادت العناصر الخطأ إلى الأعلى: "+wrong.map(e=>e[1]).join("، ")+"."+sv1+"<br>تلميح: ابحثن عن كل عنصر منها في أعمدة المجموعات في الكتاب (ص٥٣ وص٥٤ وص٥٥)، ثم رتّبنه وتحققن مرة أخرى.";
  wrong.forEach(e=>delete place[e[0]]);draw();
 };
@@ -181,6 +194,8 @@ draw();
 // tabs
 const TABS=["t1","t3","t4"];
 TABS.forEach(t=>$(t).onclick=()=>{TABS.forEach(x=>{const on=x===t;$(x).setAttribute("aria-selected",String(on));$("p"+x[1]).hidden=!on;});});
+const sb=$("snd");function sndUI(){sb.textContent=SND?"🔊 الصوت يعمل":"🔇 الصوت مكتوم";sb.setAttribute("aria-pressed",String(SND));}
+sb.onclick=()=>{SND=!SND;localStorage.setItem("elSnd",SND?"1":"0");sndUI();sfx("tap");};sndUI();
 // ---- database (same Supabase project as the seismic lab)
 const C=window.LAB_CONFIG||{},online=!!(C.url&&C.key);
 const PFX="عناصر: ",TPFX="عناصر-مهام: ";
@@ -206,10 +221,10 @@ $("pSend").onclick=async()=>{
   if(!f){$("pMsg").textContent="اختاري مجموعتكن في أعلى الصفحة.";$("grp").focus();return}
   if(Object.keys(sc).length<3){$("pMsg").textContent="اختاري درجة لكل بند من البنود الثلاثة.";return}
   if(!st||!w){$("pMsg").textContent="اكتبي النجمة والأمنية.";return}
-  if(!online){$("pMsg").textContent="لا يوجد اتصال بقاعدة البيانات. استخدمي البطاقة الورقية.";return}
+  if(!online){$("pMsg").textContent="لا يوجد اتصال بقاعدة البيانات. اكتبن التقييم على ورقة.";return}
   $("pMsg").textContent="جارٍ الإرسال...";$("pSend").disabled=true;
   try{const r=await api("seismic_lab_peer",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({from_grp:PFX+f,to_grp:PFX+nextG(f),s1:sc[0],s2:sc[1],s3:sc[2],star:st.slice(0,300),wish:w.slice(0,300)})});
-    if(!r.ok)throw 0;$("pMsg").textContent="✓ وصل تقييمكن إلى "+nextG(f)+" وإلى المعلمة.";sc={};renderCrit();$("pStar").value="";$("pWish").value="";}
+    if(!r.ok)throw 0;sfx("right");$("pMsg").textContent="✓ وصل تقييمكن إلى "+nextG(f)+" وإلى المعلمة.";sc={};renderCrit();$("pStar").value="";$("pWish").value="";}
   catch(e){$("pMsg").textContent="لم يصل التقييم. تأكدي من الإنترنت وحاولي مرة أخرى."}
   $("pSend").disabled=false;
 };
@@ -241,7 +256,7 @@ $("xSend").onclick=async()=>{
   if(!online){$("xMsg").textContent="نتيجتك "+AR(ok)+" من ٣. لا يوجد اتصال، اكتبيها على بطاقة ورقية.";return}
   xSent=true;$("xMsg").textContent="جارٍ الإرسال...";
   try{const r=await api("seismic_lab_results",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({name:nm.slice(0,60),grp:PFX+$("grp").value,score:ok,total:3,answers:XQ.map((x,i)=>xa[i]===x.a?1:0).join("")})});
-    if(!r.ok)throw 0;$("xMsg").textContent="✓ وصلت إجابتك للمعلمة. نتيجتك "+AR(ok)+" من ٣.";}
+    if(!r.ok)throw 0;sfx(ok===3?"win":"right");$("xMsg").textContent="✓ وصلت إجابتك للمعلمة. نتيجتك "+AR(ok)+" من ٣.";}
   catch(e){xSent=false;$("xMsg").textContent="لم يصل الإرسال. تأكدي من الإنترنت وحاولي مرة أخرى."}
 };
 // ---- teacher view
