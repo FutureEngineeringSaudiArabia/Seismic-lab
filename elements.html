@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>معمل العناصر الممثلة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1026;--panel:#141b3a;--ink:#f3f4f8;--mute:#aab1cc;--line:#2a3463;--ok:#22c55e;--bad:#f87171;--gold:#fbbf24;
+--g1:#ef4444;--g2:#f97316;--g13:#14b8a6;--g14:#a78bfa}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Tajawal,"Geeza Pro",Tahoma,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:0 auto;padding:16px 16px 40px}
+h1{font-size:clamp(28px,6vw,44px);line-height:1.1;margin:8px 0 4px;font-weight:800}
+h2{font-size:24px;line-height:1.25;margin:0 0 8px}
+.sub{color:var(--mute);margin:0 0 14px}
+button{font:inherit;color:inherit;border-radius:12px;border:2px solid var(--line);background:var(--panel);min-height:48px;padding:6px 14px;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+select{font:inherit;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:12px;min-height:48px;padding:6px 12px}
+.tabs{display:flex;gap:8px;margin:0 0 16px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
+.tabs button{flex:1;font-weight:700}
+.tabs button[aria-selected=true]{background:var(--gold);color:#1a1300;border-color:var(--gold)}
+.who{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:0 0 16px}
+.who label{display:grid;gap:4px;font-weight:700;flex:1 1 220px}
+.steps{background:var(--panel);border-radius:14px;padding:10px 14px;margin:0 0 14px;color:var(--mute)}
+.steps b{color:var(--ink)}
+.pool{display:flex;flex-wrap:wrap;gap:10px;min-height:84px;background:var(--panel);border:2px dashed var(--line);border-radius:16px;padding:10px;margin-bottom:14px}
+.el{display:grid;place-items:center;width:84px;height:84px;border-radius:12px;background:#f3f4f8;color:#111;border:3px solid transparent;padding:4px;line-height:1.1;font-weight:700}
+.el .z{font-size:13px;align-self:start;justify-self:start}
+.el .s{font-size:26px;font-weight:800}
+.el .n{font-size:13px}
+.el[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 4px #fbbf2466;transform:scale(1.05)}
+.el.right{border-color:var(--ok)}
+.el.wrong{border-color:var(--bad);animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media (prefers-reduced-motion:reduce){.el.wrong{animation:none}}
+.fams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.fam{border-radius:16px;padding:10px;min-height:170px;background:var(--panel);border:3px solid var(--c);text-align:start;display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.fam h3{margin:0;font-size:20px;color:var(--c)}
+.fam .slots{display:flex;flex-wrap:wrap;gap:8px}
+.fam .slots .el{width:70px;height:70px}.fam .slots .el .s{font-size:22px}
+.go{background:var(--gold);color:#1a1300;border-color:var(--gold);font-weight:800;font-size:20px;width:100%;margin-top:14px}
+.fb{margin-top:14px;background:var(--panel);border-radius:14px;padding:12px 14px;font-size:18px}
+.fb.good{background:#14532d}.fb.try{background:#4c1d1d}
+.fb ul{margin:6px 0 0;padding-inline-start:20px}
+.mats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.mat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.mat .ico{font-size:40px;line-height:1}
+.mat p{margin:6px 0 10px;font-weight:700}
+.opts{display:flex;flex-wrap:wrap;gap:8px}.opts button{flex:1 1 110px}
+.opts button[aria-pressed=true]{background:var(--gold);color:#1a1300;border-color:var(--gold);font-weight:700}
+.opts button.right{background:#14532d;border-color:var(--ok);color:#fff}
+.opts button.wrong{background:#4c1d1d;border-color:var(--bad);color:#fff}
+.q2{margin-top:10px;font-size:15px;color:var(--mute)}
+.report{margin-top:18px;background:var(--gold);color:#1a1300;border-radius:16px;padding:16px}
+.report .big{font-size:26px;font-weight:800;margin:0 0 6px}
+footer{margin-top:24px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>معمل العناصر الممثلة</h1>
+<p class="sub">المجموعات ١ و٢ و١٣ و١٤ من الجدول الدوري. كل المعلومات من كتاب العلوم، الصف الثالث المتوسط، الدرس ٢.</p>
+
+<div class="who">
+  <label>مجموعتنا
+    <select id="grp"><option value="">اختاري</option><option>المجموعة ١</option><option>المجموعة ٢</option><option>المجموعة ٣</option><option>المجموعة ٤</option></select>
+  </label>
+</div>
+
+<div class="tabs" role="tablist">
+  <button role="tab" id="t1" aria-selected="true" aria-controls="p1">المهمة ١: رتّبي العائلات</button>
+  <button role="tab" id="t2" aria-selected="false" aria-controls="p2">المهمة ٢: عنصر في بيتنا</button>
+</div>
+
+<section id="p1" role="tabpanel" aria-labelledby="t1">
+  <h2>المهمة ١: ضعي كل عنصر في عائلته</h2>
+  <div class="steps"><b>كيف؟</b> ١) اضغطي على العنصر. ٢) اضغطي على العائلة التي ينتمي إليها. ٣) بعد ترتيب الـ ١٢ عنصرًا اضغطي «تحققي». العنصر الخطأ يعود إلى الأعلى، فعدّليه وتحققي مرة أخرى.</div>
+  <div class="pool" id="pool" aria-label="العناصر"></div>
+  <div class="fams" id="fams"></div>
+  <button class="go" id="check1">تحققي</button>
+  <div class="fb" id="fb1" hidden></div>
+</section>
+
+<section id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+  <h2>المهمة ٢: ما العنصر الموجود في هذه المادة؟ وفي أي مجموعة؟</h2>
+  <div class="steps"><b>كيف؟</b> اختاري العنصر، ثم رقم المجموعة، ثم اضغطي «تحققي». الإجابة الخطأ تظهر بالأحمر، فغيّريها وتحققي مرة أخرى.</div>
+  <div class="mats" id="mats"></div>
+  <button class="go" id="check2">تحققي</button>
+  <div class="report" id="rep" hidden></div>
+</section>
+
+<footer>المتوسطة الأولى بالتحلية · إشراف المعلمة هيفاء الحربي</footer>
+</main>
+<script>
+const FAM={g1:{n:"المجموعة ١: الفلزات القلوية",c:"var(--g1)"},g2:{n:"المجموعة ٢: الفلزات القلوية الأرضية",c:"var(--g2)"},g13:{n:"المجموعة ١٣: عائلة البورون",c:"var(--g13)"},g14:{n:"المجموعة ١٤: مجموعة الكربون",c:"var(--g14)"}};
+const EL=[
+ ["Li","ليثيوم",3,"g1"],["Na","صوديوم",11,"g1"],["K","بوتاسيوم",19,"g1"],
+ ["Mg","مغنيسيوم",12,"g2"],["Ca","كالسيوم",20,"g2"],["Ba","باريوم",56,"g2"],
+ ["B","بورون",5,"g13"],["Al","ألومنيوم",13,"g13"],["Ga","جاليوم",31,"g13"],
+ ["C","كربون",6,"g14"],["Si","سيليكون",14,"g14"],["Pb","رصاص",82,"g14"]];
+const AR=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+const $=id=>document.getElementById(id);
+let place={},sel=null,tries1=0,done1=false;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a}
+const order=shuffle(EL);
+function chip(e){const b=document.createElement("button");b.className="el";b.dataset.s=e[0];b.setAttribute("aria-pressed","false");
+ b.setAttribute("aria-label",e[1]+"، العدد الذري "+e[2]);
+ b.innerHTML=`<span class="z">${AR(e[2])}</span><span class="s">${e[0]}</span><span class="n">${e[1]}</span>`;
+ b.onclick=ev=>{ev.stopPropagation();if(done1)return;sel=sel===e[0]?null:e[0];draw();};return b}
+function draw(){
+ const pool=$("pool");pool.innerHTML="";
+ order.filter(e=>!place[e[0]]).forEach(e=>pool.appendChild(chip(e)));
+ if(!pool.children.length)pool.innerHTML='<span style="color:var(--mute);align-self:center">رتّبتِ كل العناصر. اضغطي «تحققي».</span>';
+ const fams=$("fams");fams.innerHTML="";
+ Object.keys(FAM).forEach(k=>{const f=document.createElement("button");f.className="fam";f.style.setProperty("--c",FAM[k].c);
+  f.innerHTML=`<h3>${FAM[k].n}</h3><div class="slots"></div>`;
+  f.onclick=()=>{if(sel&&!done1){place[sel]=k;sel=null;$("fb1").hidden=true;draw();}};
+  const sl=f.querySelector(".slots");
+  order.filter(e=>place[e[0]]===k).forEach(e=>{const c=chip(e);if(c.dataset.res)c.classList.add(c.dataset.res);sl.appendChild(c);
+   c.onclick=ev=>{ev.stopPropagation();if(done1)return;if(sel&&sel!==e[0]){place[sel]=k;sel=null;}else{delete place[e[0]];sel=e[0];}draw();};});
+  fams.appendChild(f);});
+ document.querySelectorAll(".el").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.s===sel)));
+}
+$("check1").onclick=()=>{
+ const left=EL.filter(e=>!place[e[0]]);const fb=$("fb1");fb.hidden=false;
+ if(left.length){fb.className="fb try";fb.textContent="بقي "+AR(left.length)+" عناصر لم ترتّبيها بعد.";return}
+ tries1++;const wrong=EL.filter(e=>place[e[0]]!==e[3]);
+ if(!wrong.length){done1=true;fb.className="fb good";fb.innerHTML="أحسنتنّ! كل العناصر في عائلاتها الصحيحة"+(tries1>1?" بعد التعديل.":" من أول محاولة.")+" انتقلن إلى المهمة ٢.";draw();return}
+ fb.className="fb try";
+ fb.innerHTML="صحيح: "+AR(12-wrong.length)+" من ١٢. عادت العناصر الخطأ إلى الأعلى: "+wrong.map(e=>e[1]).join("، ")+".<br>تلميح: ابحثن عن كل عنصر منها في أعمدة المجموعات في الكتاب (ص٥٣ وص٥٤ وص٥٥)، ثم رتّبنه وتحققن مرة أخرى.";
+ wrong.forEach(e=>delete place[e[0]]);draw();
+};
+draw();
+
+// ---- task 2
+const GR=["١","٢","١٣","١٤"];
+const MATS=[
+ {i:"🧂",t:"ملح الطعام",ops:["صوديوم","ألومنيوم","كربون"],a:"صوديوم",g:"١",src:"ص٥٣: يوجد الصوديوم في كلوريد الصوديوم المعروف بملح الطعام."},
+ {i:"🍌",t:"الموز",ops:["بوتاسيوم","سيليكون","بورون"],a:"بوتاسيوم",g:"١",src:"ص٥٣: الصوديوم والبوتاسيوم موجودان بكميات قليلة في البطاطا والموز."},
+ {i:"🥫",t:"علبة المشروب الغازي",ops:["كربون","ألومنيوم","ليثيوم"],a:"ألومنيوم",g:"١٣",src:"ص٥٤: يُستخدم الألومنيوم في صناعة علب المشروبات الغازية."},
+ {i:"✏️",t:"قلم الرصاص (الجرافيت)",ops:["رصاص","كربون","صوديوم"],a:"كربون",g:"١٤",src:"ص٥٥: للكربون أشكال مختلفة، منها الماس والجرافيت."},
+ {i:"⏳",t:"الرمل",ops:["سيليكون","ألومنيوم","بوتاسيوم"],a:"سيليكون",g:"١٤",src:"ص٥٥: يحتوي الرمل على الكوارتز الذي يتكوّن من الأكسجين والسيليكون."},
+ {i:"🔋",t:"بطارية الكاميرا",ops:["ليثيوم","رصاص","جاليوم"],a:"ليثيوم",g:"١",src:"ص٥٣: يوجد الليثيوم في بطاريات الليثيوم المستعملة في الكاميرات."}];
+const ans=MATS.map(()=>({e:null,g:null}));let tries2=0;
+function opts(arr,key,idx){const d=document.createElement("div");d.className="opts";
+ arr.forEach(v=>{const b=document.createElement("button");b.textContent=key==="g"?"المجموعة "+v:v;b.setAttribute("aria-pressed","false");
+  b.onclick=()=>{ans[idx][key]=v;d.querySelectorAll("button").forEach(x=>{x.setAttribute("aria-pressed",String(x===b));x.classList.remove("right","wrong")});$("rep").hidden=true;};
+  d.appendChild(b)});return d}
+MATS.forEach((m,i)=>{const c=document.createElement("div");c.className="mat";
+ c.innerHTML=`<div class="ico" aria-hidden="true">${m.i}</div><p>${AR(i+1)}) ${m.t}</p>`;
+ c.appendChild(opts(shuffle(m.ops),"e",i));const q=document.createElement("div");q.className="q2";q.textContent="في أي مجموعة يقع هذا العنصر؟";c.appendChild(q);
+ c.appendChild(opts(GR,"g",i));const s=document.createElement("div");s.className="q2 src";s.hidden=true;s.textContent="📖 "+m.src;c.appendChild(s);
+ $("mats").appendChild(c)});
+$("check2").onclick=()=>{
+ const rep=$("rep");rep.hidden=false;
+ if(ans.some(a=>!a.e||!a.g)){rep.innerHTML='<p class="big">أكملي كل الإجابات أولًا</p>';return}
+ tries2++;let ok=0;
+ document.querySelectorAll(".mat").forEach((c,i)=>{const [oe,og]=c.querySelectorAll(".opts");const m=MATS[i];
+  const re=ans[i].e===m.a,rg=ans[i].g===m.g;if(re&&rg)ok++;
+  oe.querySelectorAll("button").forEach(b=>{if(b.getAttribute("aria-pressed")==="true")b.classList.add(re?"right":"wrong")});
+  og.querySelectorAll("button").forEach(b=>{if(b.getAttribute("aria-pressed")==="true")b.classList.add(rg?"right":"wrong")});
+  c.querySelector(".src").hidden=!(re&&rg);});
+ const g=$("grp").value||"مجموعتنا";
+ rep.innerHTML=`<p class="big">${g}: ${AR(ok)} من ${AR(MATS.length)}</p>`+(ok===MATS.length?
+  `<p>ممتاز! ${tries2>1?"عدّلتنّ إجاباتكن ونجحتنّ.":"كلها صحيحة من أول محاولة."} اقرأن الجملة 📖 تحت كل مادة: إنها من الكتاب.</p>`:
+  `<p>الإجابات الحمراء تحتاج تعديلًا. ارجعن إلى الكتاب ص٥٣–٥٥ ثم غيّرنها واضغطن «تحققي» مرة أخرى.</p>`);
+};
+// tabs
+["t1","t2"].forEach(t=>$(t).onclick=()=>{["t1","t2"].forEach(x=>{const on=x===t;$(x).setAttribute("aria-selected",String(on));$("p"+x[1]).hidden=!on;});});
+</script>
+</body>
+</html>
