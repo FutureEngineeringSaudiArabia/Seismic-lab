@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0b1026;--panel:#141b3a;--ink:#f3f4f8;--mute:#aab1cc;--p:#00e5ff;--s:#ff2bd6;--acc:#ef4444;--ok:#22c55e;--bad:#f87171;--line:#2a3463}
+:root{color-scheme:dark;--bg:#0b1026;--panel:#141b3a;--ink:#f3f4f8;--mute:#aab1cc;--p:#00e5ff;--s:#ff2bd6;--l:#a3ff12;--acc:#ef4444;--ok:#22c55e;--bad:#f87171;--line:#2a3463}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Tajawal,"Geeza Pro",Tahoma,sans-serif;overflow-x:clip}
@@ -101,9 +101,10 @@ textarea{font:inherit;font-size:17px;color:var(--ink);background:var(--panel);bo
     <div class="status" id="status" aria-live="polite">اختاري نوع الأمواج، ثم اضغطي «زلزال!».</div>
     <div class="ctl">
       <div class="seg" role="group" aria-label="نوع الأمواج">
-        <button id="mBoth" aria-pressed="true">النوعان معًا</button>
+        <button id="mBoth" aria-pressed="true">الكل</button>
         <button id="mP" aria-pressed="false">الأولية فقط</button>
         <button id="mS" aria-pressed="false">الثانوية فقط</button>
+        <button id="mL" aria-pressed="false">السطحية فقط</button>
       </div>
       <button id="go">زلزال!</button>
       <button id="slow" aria-pressed="false">حركة بطيئة</button>
@@ -112,13 +113,15 @@ textarea{font:inherit;font-size:17px;color:var(--ink);background:var(--panel);bo
     <div class="key">
       <span><i class="dot" style="background:var(--p)"></i>الأمواج الأولية: الأسرع، تنتقل في الصلب والسائل والغاز</span>
       <span><i class="dot" style="background:var(--s)"></i>الأمواج الثانوية: تنتقل في الصلب فقط</span>
+      <span><i class="dot" style="background:var(--l)"></i>الأمواج السطحية: الأبطأ، تنتقل على سطح الأرض فقط</span>
       <span><i class="dot" style="background:#fff200;outline:1px solid #000"></i>نقطة صفراء: هنا نفذت الموجة لكن انحنت قليلًا</span>
     </div>
     <strong>جرّبي بالترتيب:</strong>
     <ol class="steps">
       <li>اختاري «الثانوية فقط» واضغطي «زلزال!». أين توقفت؟</li>
       <li>اختاري «الأولية فقط». هل عبرت مركز الأرض؟</li>
-      <li>اختاري «النوعان معًا». أيهما أسرع؟</li>
+      <li>اختاري «السطحية فقط». أين تتحرك؟ هل دخلت باطن الأرض؟</li>
+      <li>اختاري «الكل». أيها أسرع؟ وأيها أبطأ؟</li>
       <li>اضغطي على مكان آخر من الأرض. هل تتغير النتيجة؟</li>
     </ol>
     <ul class="layers">
@@ -131,7 +134,7 @@ textarea{font:inherit;font-size:17px;color:var(--ink);background:var(--panel);bo
 </section>
 
 <section class="quiz" id="quizSec">
-  <h2 id="qTitle">تقرير المحققة: 4 أسئلة</h2>
+  <h2 id="qTitle">تقرير المحققة: 5 أسئلة</h2>
   <p class="sub" id="qIntro" hidden>أجيبي وحدكِ عن 3 أسئلة قبل أن تخرجي من الحصة.</p>
   <div class="who">
     <label for="nm">اسمك<input id="nm" autocomplete="off" placeholder="اكتبي اسمك"></label>
@@ -192,7 +195,7 @@ const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
 const RC=0.546,RI=0.19,CR=0.035;
 const V={P:[10,8.5,11.2],S:[6,0,0]};
-const COL={P:'#00e5ff',S:'#ff2bd6'};
+const COL={P:'#00e5ff',S:'#ff2bd6',L:'#a3ff12'};const VL=4.2;let surf=null;
 let mode='both',slow=false,epi=-Math.PI/2,rays=[],simT=0,running=false,last=0,events=[],done=false,W=0,cx=0,cy=0,R=0;
 
 function trace(type,px,py,dx,dy){
@@ -223,8 +226,9 @@ function trace(type,px,py,dx,dy){
 function build(){
   rays=[];
   const ex=Math.cos(epi),ey=Math.sin(epi);
-  const types=mode==='both'?['P','S']:[mode];
-  for(const ty of types){
+  const types=mode==='both'?['P','S','L']:[mode];
+  surf=types.includes('L')?{T:Math.PI/VL}:null;
+  for(const ty of types.filter(t=>t!=='L')){
     for(let a=-84;a<=84;a+=6){
       const r=a*Math.PI/180,c=Math.cos(r),s=Math.sin(r);
       const dx=-(ex*c-ey*s),dy=-(ex*s+ey*c);
@@ -240,6 +244,7 @@ function build(){
     msg.push({t:first('P',r=>{const s=r.segs.find(g=>g.L===1);return s?s.t0:Infinity}),m:'<b>نفذت الأمواج الأولية</b> في اللب الخارجي السائل، لكنها <b>انحنت قليلًا</b> وقلّت سرعتها.'});
     msg.push({t:first('P',r=>{const s=r.segs.find(g=>g.L===2);return s?s.t0:Infinity})+0.01,m:'في اللب الداخلي <b>زادت سرعة الأمواج الأولية</b>، وهذا يدل على أنه <b>صلب</b>.'});
   }
+  if(surf)msg.push({t:0.12,m:'<b>الأمواج السطحية</b> أبطأ الأنواع الثلاثة، وتتحرك على <b>سطح الأرض فقط</b>.'});
   events=msg.filter(e=>isFinite(e.t)).sort((a,b)=>a.t-b.t);
 }
 
@@ -317,6 +322,14 @@ function draw(){
   }
   if(bent){const a=Math.atan2(bent.y0,bent.x0);pill('نفذت الأمواج الأولية لكن انحنت قليلًا',X(Math.cos(a)*(RC+0.1)),Y(Math.sin(a)*(RC+0.1)),'#000','#fff200')}
   if(rays.some(r=>r.type==='S'&&r.end&&r.end.kind==='stop'&&simT>=r.end.t))pill('هنا توقفت الثانوية',X(Math.cos(epi)*(RC+0.14)),Y(Math.sin(epi)*(RC+0.14)),'#fff','#a3007a');
+  if(surf){
+    const th=Math.min(simT/surf.T,1)*Math.PI,n=Math.max(2,Math.ceil(th*90));
+    ctx.beginPath();
+    for(let i=0;i<=n;i++){const a=epi-th+2*th*i/n,r=0.982+0.014*Math.sin((a-epi)*45);const x=X(Math.cos(a)*r),y=Y(Math.sin(a)*r);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}
+    ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=6;ctx.stroke();ctx.strokeStyle=COL.L;ctx.lineWidth=3;ctx.stroke();
+    if(th<Math.PI)for(const a of [epi-th,epi+th]){ctx.beginPath();ctx.arc(X(Math.cos(a)*0.985),Y(Math.sin(a)*0.985),6,0,7);ctx.fillStyle=COL.L;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#000';ctx.stroke()}
+    if(th>0.9)pill('السطحية: على السطح فقط',X(Math.cos(epi-0.75)*0.86),Y(Math.sin(epi-0.75)*0.86),'#000',COL.L);
+  }
   // layer labels
   const lab=(t,ang,r,fg,bg)=>pill(t,X(Math.cos(epi+ang)*r),Y(Math.sin(epi+ang)*r),fg,bg);
   lab('الستار (صلب)',2.3,0.77,'#fff','rgba(60,15,5,.82)');
@@ -334,15 +347,16 @@ let evI=0;
 function tick(now){
   if(!running)return;
   const dt=Math.min(.05,(now-last)/1000);last=now;
-  simT+=dt*0.033*(slow?0.4:1);
+  simT+=dt*0.045*(slow?0.4:1);
   while(evI<events.length&&simT>=events[evI].t){$('status').innerHTML=events[evI].m;evI++}
-  const Tmax=Math.max(...rays.map(r=>r.T));
+  const Tmax=Math.max(surf?surf.T:0,...rays.map(r=>r.T));
   if(simT>=Tmax){simT=Tmax;running=false;done=true;finish()}
   draw();
   if(running)requestAnimationFrame(tick);
 }
 function finish(){
-  const m={both:'انتهى الزلزال. لاحظي: <b>الأولية</b> وصلت إلى الجهة الأخرى من الأرض، و<b>الثانوية</b> لم تصل إليها لأنها توقفت عند اللب الخارجي السائل.',
+  const m={both:'انتهى الزلزال. لاحظي: <b>الأولية</b> وصلت أولًا إلى الجهة الأخرى من الأرض، و<b>الثانوية</b> توقفت عند اللب الخارجي السائل، و<b>السطحية</b> وصلت أخيرًا لأنها الأبطأ، وتحركت على السطح فقط.',
+    L:'انتهى الزلزال. الأمواج السطحية أبطأ الأنواع الثلاثة، وتحركت على سطح الأرض فقط ولم تدخل باطنها.',
     P:'انتهى الزلزال. نفذت الأمواج الأولية في كل الطبقات حتى الجهة الأخرى من الأرض، لأنها تنتقل في الصلب والسائل، لكنها انحنت قليلًا عند اللب.',
     S:'انتهى الزلزال. الأمواج الثانوية لم تصل إلى الجهة الأخرى من الأرض. هذا هو الدليل على أن اللب الخارجي <b>سائل</b>.'};
   $('status').innerHTML=m[mode];
@@ -353,11 +367,11 @@ function quake(){
   $('status').innerHTML='<b>حدث زلزال!</b> الأمواج تنتقل الآن في القشرة والستار الصلبين.';
   requestAnimationFrame(tick);
 }
-function setMode(m){mode=m;for(const [id,v] of [['mBoth','both'],['mP','P'],['mS','S']])$(id).setAttribute('aria-pressed',v===m);rays=[];done=false;running=false;draw();$('status').textContent='اضغطي «زلزال!» أو اضغطي على الأرض.'}
-$('mBoth').onclick=()=>setMode('both');$('mP').onclick=()=>setMode('P');$('mS').onclick=()=>setMode('S');
+function setMode(m){mode=m;for(const [id,v] of [['mBoth','both'],['mP','P'],['mS','S'],['mL','L']])$(id).setAttribute('aria-pressed',v===m);rays=[];surf=null;done=false;running=false;draw();$('status').textContent='اضغطي «زلزال!» أو اضغطي على الأرض.'}
+$('mBoth').onclick=()=>setMode('both');$('mP').onclick=()=>setMode('P');$('mS').onclick=()=>setMode('S');$('mL').onclick=()=>setMode('L');
 $('go').onclick=quake;
 $('slow').onclick=()=>{slow=!slow;$('slow').setAttribute('aria-pressed',slow)};
-$('clr').onclick=()=>{rays=[];running=false;done=false;draw();$('status').textContent='اختاري نوع الأمواج، ثم اضغطي «زلزال!».'};
+$('clr').onclick=()=>{rays=[];surf=null;running=false;done=false;draw();$('status').textContent='اختاري نوع الأمواج، ثم اضغطي «زلزال!».'};
 cv.addEventListener('pointerdown',e=>{
   const b=cv.getBoundingClientRect(),x=e.clientX-b.left-cx,y=e.clientY-b.top-cy;
   if(Math.hypot(x,y)<4)return;
@@ -370,14 +384,15 @@ const SETS={lab:[
   {q:'أيّ الأمواج الزلزالية تنتقل في المواد الصلبة فقط؟',o:['الأمواج الأولية','الأمواج الثانوية','الأمواج السطحية'],a:1,e:'الثانوية تنتقل في المواد الصلبة فقط.'},
   {q:'انقطعت الأمواج الثانوية عند اللب الخارجي. ماذا يدل ذلك؟',o:['أنه صلب','أنه سائل','أنه فارغ'],a:1,e:'الثانوية لا تنتقل في السوائل، إذن اللب الخارجي سائل.'},
   {q:'أيّ أنواع الأمواج الزلزالية أسرع؟',o:['الأمواج الأولية','الأمواج الثانوية','الأمواج السطحية'],a:0,e:'الأولية أسرع الأنواع الثلاثة.'},
-  {q:'تزداد سرعة الأمواج الزلزالية عندما تصل إلى اللب الداخلي. ماذا يدل ذلك؟',o:['أنه سائل','أنه صلب','أنه غاز'],a:1,e:'زيادة السرعة تدل على أن اللب الداخلي صلب.'}
+  {q:'تزداد سرعة الأمواج الزلزالية عندما تصل إلى اللب الداخلي. ماذا يدل ذلك؟',o:['أنه سائل','أنه صلب','أنه غاز'],a:1,e:'زيادة السرعة تدل على أن اللب الداخلي صلب.'},
+  {q:'أين تتحرك الأمواج السطحية؟',o:['في اللب فقط','على سطح الأرض فقط','في كل طبقات الأرض'],a:1,e:'السطحية أبطأ الأنواع الثلاثة، وتنتقل على سطح الأرض فقط.'}
 ],
 exit:[
   {q:'الطبقة الأكبر كتلة في الأرض هي:',o:['القشرة','الستار','اللب الخارجي','اللب الداخلي'],a:1,e:'الستار 67% من كتلة الأرض، كما في الشكل 3.'},
   {q:'يشبه الستار في ثمرة الخوخ:',o:['القشرة الرقيقة','الجزء الرطب الذي نأكله','البذرة'],a:1,e:'الستار أكبر نطاق، مثل الجزء الرطب السميك في الخوخة.'},
   {q:'كلما زاد العمق داخل الأرض:',o:['تزداد الحرارة والضغط','تقل الحرارة','لا تتغير الحرارة ولا الضغط'],a:0,e:'الحرارة والضغط يزدادان مع العمق، كما في رسمي الشكل 3.'}
 ]};
-const TITLE={lab:'تقرير المحققة: 4 أسئلة',exit:'بطاقة الخروج'};
+const TITLE={lab:'تقرير المحققة: 5 أسئلة',exit:'بطاقة الخروج'};
 let set='lab',Q=SETS.lab;
 const ansBy={lab:{},exit:{}},sentBy={lab:false,exit:false};
 let ans=ansBy.lab;
@@ -470,7 +485,7 @@ $('pLoad').onclick=async()=>{
   catch(e){$('pOut').textContent='تعذّر الاتصال.'}
 };
 // teacher view
-const QNS={lab:['تنتقل في الصلبة فقط','دليل أن اللب الخارجي سائل','الأسرع','دليل أن اللب الداخلي صلب'],exit:['الطبقة الأكبر كتلة','الستار في الخوخة','الحرارة والضغط مع العمق']};
+const QNS={lab:['تنتقل في الصلبة فقط','دليل أن اللب الخارجي سائل','الأسرع','دليل أن اللب الداخلي صلب','السطحية على السطح فقط'],exit:['الطبقة الأكبر كتلة','الستار في الخوخة','الحرارة والضغط مع العمق']};
 let tv='lab',lastRows=[];
 let peerRows=[];
 const setTv=v=>{tv=v;$('tvLab').setAttribute('aria-pressed',v==='lab');$('tvExit').setAttribute('aria-pressed',v==='exit');$('tvPeer').setAttribute('aria-pressed',v==='peer');showT(lastRows)};
