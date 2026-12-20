@@ -74,7 +74,7 @@ textarea{resize:vertical}
 .row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
 .ok{color:#4ade80}.no{color:#f87171}
 .bar{height:14px;background:var(--line);border-radius:7px;overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:#14b8a6}
-@media (max-width:600px){.tabs{grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:10px}.tabs button{font-size:12.5px;min-height:44px;padding:4px 4px;line-height:1.2}h2{font-size:19px}.steps{font-size:14px;padding:8px 10px;margin-bottom:10px}}
+@media (max-width:600px){.tabs{grid-template-columns:repeat(2,1fr);gap:4px;margin-bottom:10px}.tabs button{font-size:12.5px;min-height:44px;padding:4px 4px;line-height:1.2}h2{font-size:19px}.steps{font-size:14px;padding:8px 10px;margin-bottom:10px}}
 </style>
 </head>
 <body>
@@ -91,7 +91,6 @@ textarea{resize:vertical}
 
 <div class="tabs" role="tablist">
   <button role="tab" id="t1" aria-selected="true" aria-controls="p1">المهمة: رتّبي العائلات</button>
-  <button role="tab" id="t3" aria-selected="false" aria-controls="p3">تقييم المجموعات</button>
   <button role="tab" id="t4" aria-selected="false" aria-controls="p4">بطاقة الخروج</button>
 </div>
 
@@ -102,19 +101,6 @@ textarea{resize:vertical}
   <div class="fams" id="fams"></div>
   <button class="go" id="check1">تحققي</button>
   <div class="fb" id="fb1" hidden></div>
-</section>
-
-<section id="p3" role="tabpanel" aria-labelledby="t3" hidden>
-  <h2>تقييم المجموعات: نجمة وأمنية</h2>
-  <div class="steps"><b>ماذا نقيّم؟</b> منشور المجموعة التالية على Padlet (صورة بطاقة هوية العائلة + جملة المنتج). مجموعتنا تقيّم: <b id="toG">اختاري مجموعتكن في الأعلى</b>.</div>
-  <div id="crit"></div>
-  <label class="lbl">⭐ نجمة: شيء أعجبنا في منشورهن<textarea id="pStar" rows="2" maxlength="300"></textarea></label>
-  <label class="lbl">💡 أمنية: شيء نقترح تحسينه<textarea id="pWish" rows="2" maxlength="300"></textarea></label>
-  <button class="go" id="pSend">أرسلي التقييم</button>
-  <div class="msg" id="pMsg" role="status"></div>
-  <h2 style="margin-top:24px">التقييم الذي وصل مجموعتنا</h2>
-  <button id="pLoad">اعرضي تقييمنا</button>
-  <div id="pOut" role="status"></div>
 </section>
 
 <section id="p4" role="tabpanel" aria-labelledby="t4" hidden>
@@ -130,7 +116,7 @@ textarea{resize:vertical}
 <form class="pin" id="pinForm" hidden><input id="pin" type="password" inputmode="numeric" placeholder="الرقم السري" aria-label="الرقم السري"><button>دخول</button><span id="pinMsg"></span></form>
 <section id="teacher" hidden>
   <h2>نتائج اليوم</h2>
-  <div class="tabs"><button id="tvX" aria-selected="true">بطاقة الخروج</button><button id="tvP" aria-selected="false">تقييم المجموعات</button><button id="tvT" aria-selected="false">ترتيب العناصر</button></div>
+  <div class="tabs"><button id="tvX" aria-selected="true">بطاقة الخروج</button><button id="tvT" aria-selected="false">ترتيب العناصر</button></div>
   <div id="tOut"></div>
   <p class="sub" id="tMsg"></p>
   <button id="tClose">إغلاق</button>
@@ -184,7 +170,7 @@ $("check1").onclick=()=>{
  const left=EL.filter(e=>!place[e[0]]);const fb=$("fb1");fb.hidden=false;
  if(left.length){fb.className="fb try";fb.textContent="بقي "+AR(left.length)+" عناصر لم ترتّبيها بعد.";return}
  tries1++;const wrong=EL.filter(e=>place[e[0]]!==e[3]);const per=FK.map(k=>EL.filter(e=>e[3]===k&&place[e[0]]===k).length);const sv1=saveTask(1,per.filter(c=>c===3).length,4,per.join(""),tries1);
- if(!wrong.length){done1=true;sfx("win");fb.className="fb good";fb.innerHTML="أحسنتنّ! كل العناصر في عائلاتها الصحيحة"+(tries1>1?" بعد التعديل.":" من أول محاولة.")+" انتقلن إلى «تقييم المجموعات» حين تطلب المعلمة."+sv1;draw();return}
+ if(!wrong.length){done1=true;sfx("win");fb.className="fb good";fb.innerHTML="أحسنتنّ! كل العناصر في عائلاتها الصحيحة"+(tries1>1?" بعد التعديل.":" من أول محاولة.")+" انتظرن تعليمات المعلمة."+sv1;draw();return}
  fb.className="fb try";sfx("wrong");
  fb.innerHTML="صحيح: "+AR(EL.length-wrong.length)+" من "+AR(EL.length)+". عادت العناصر الخطأ إلى الأعلى: "+wrong.map(e=>e[1]).join("، ")+"."+sv1+"<br>تلميح: ابحثن عن كل عنصر منها في أعمدة المجموعات في الكتاب (ص٥٣ وص٥٤ وص٥٥)، ثم رتّبنه وتحققن مرة أخرى.";
  wrong.forEach(e=>delete place[e[0]]);draw();
@@ -192,7 +178,7 @@ $("check1").onclick=()=>{
 draw();
 
 // tabs
-const TABS=["t1","t3","t4"];
+const TABS=["t1","t4"];
 TABS.forEach(t=>$(t).onclick=()=>{TABS.forEach(x=>{const on=x===t;$(x).setAttribute("aria-selected",String(on));$("p"+x[1]).hidden=!on;});});
 const sb=$("snd");function sndUI(){sb.textContent=SND?"🔊 الصوت يعمل":"🔇 الصوت مكتوم";sb.setAttribute("aria-pressed",String(SND));}
 sb.onclick=()=>{SND=!SND;localStorage.setItem("elSnd",SND?"1":"0");sndUI();sfx("tap");};sndUI();
@@ -208,36 +194,6 @@ const api=(path,opt={})=>fetch(C.url.replace(/\/$/,"")+"/rest/v1/"+path,{...opt,
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const GN=["المجموعة ١","المجموعة ٢","المجموعة ٣","المجموعة ٤"];
 const nextG=g=>GN[(GN.indexOf(g)+1)%4];
-$("grp").addEventListener("change",()=>{const g=$("grp").value;$("toG").textContent=g?nextG(g):"اختاري مجموعتكن في الأعلى";});
-// ---- peer assessment
-const CRIT=["بطاقة هوية العائلة كاملة وصحيحة","العنصر المختار للمنتج ورقم مجموعته صحيحان","السبب خاصية العنصر"];
-const LV=[[3,"٣ ممتاز"],[2,"٢ جيد"],[1,"١ يحتاج تحسينًا"]];
-let sc={};
-function renderCrit(){$("crit").innerHTML=CRIT.map((c,i)=>'<div class="crit"><p>'+AR(i+1)+". "+c+'</p><div class="opts">'+LV.map(([v,l])=>'<button data-c="'+i+'" data-v="'+v+'" aria-pressed="'+(sc[i]===v)+'">'+l+"</button>").join("")+"</div></div>").join("");}
-$("crit").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;sc[+b.dataset.c]=+b.dataset.v;renderCrit();});
-renderCrit();
-$("pSend").onclick=async()=>{
-  const f=$("grp").value,st=$("pStar").value.trim(),w=$("pWish").value.trim();
-  if(!f){$("pMsg").textContent="اختاري مجموعتكن في أعلى الصفحة.";$("grp").focus();return}
-  if(Object.keys(sc).length<3){$("pMsg").textContent="اختاري درجة لكل بند من البنود الثلاثة.";return}
-  if(!st||!w){$("pMsg").textContent="اكتبي النجمة والأمنية.";return}
-  if(!online){$("pMsg").textContent="لا يوجد اتصال بقاعدة البيانات. اكتبن التقييم على ورقة.";return}
-  $("pMsg").textContent="جارٍ الإرسال...";$("pSend").disabled=true;
-  try{const r=await api("seismic_lab_peer",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({from_grp:PFX+f,to_grp:PFX+nextG(f),s1:sc[0],s2:sc[1],s3:sc[2],star:st.slice(0,300),wish:w.slice(0,300)})});
-    if(!r.ok)throw 0;sfx("right");$("pMsg").textContent="✓ وصل تقييمكن إلى "+nextG(f)+" وإلى المعلمة.";sc={};renderCrit();$("pStar").value="";$("pWish").value="";}
-  catch(e){$("pMsg").textContent="لم يصل التقييم. تأكدي من الإنترنت وحاولي مرة أخرى."}
-  $("pSend").disabled=false;
-};
-const evHTML=r=>'<div class="ev"><p class="big">'+esc(String(r.from_grp).replace(PFX,""))+" قيّمت "+esc(String(r.to_grp).replace(PFX,""))+": "+AR((r.s1||0)+(r.s2||0)+(r.s3||0))+" من ٩</p>"+
-  CRIT.map((c,i)=>"<p>"+c+": <b>"+AR(r["s"+(i+1)])+"</b></p>").join("")+"<p>⭐ <b>نجمة:</b> "+esc(r.star)+"</p><p>💡 <b>أمنية:</b> "+esc(r.wish)+"</p></div>";
-$("pLoad").onclick=async()=>{
-  const g=$("grp").value;if(!g){$("pOut").textContent="اختاري مجموعتكن في أعلى الصفحة.";return}
-  if(!online){$("pOut").textContent="لا يوجد اتصال بقاعدة البيانات.";return}
-  $("pOut").textContent="...";
-  try{const r=await api("seismic_lab_peer?select=*&order=created_at.desc&limit=1&to_grp=eq."+encodeURIComponent(PFX+g));if(!r.ok)throw 0;const d=await r.json();
-    $("pOut").innerHTML=d.length?evHTML(d[0])+'<p class="msg">الآن عدّلن منشوركن على Padlet بحسب الأمنية.</p>':'<p class="msg">لم يصل تقييم لمجموعتكن بعد. انتظرن قليلًا ثم اضغطن مرة أخرى.</p>';}
-  catch(e){$("pOut").textContent="تعذّر الاتصال."}
-};
 // ---- exit card
 const XQ=[{q:"ما اسم عناصر المجموعة ١؟",o:["الفلزات القلوية","الفلزات القلوية الأرضية","عائلة البورون"],a:0},
  {q:"أيهما أكثر كثافة وصلابة؟",o:["الفلزات القلوية","الفلزات القلوية الأرضية"],a:1},
@@ -270,10 +226,10 @@ $("pinForm").addEventListener("submit",async e=>{e.preventDefault();if(!online){
   catch(err){$("pinMsg").textContent="تعذّر الاتصال."}
 });
 $("tClose").onclick=()=>{clearInterval(timer);pin="";$("teacher").hidden=true};
-[["tvX","x"],["tvP","p"],["tvT","t"]].forEach(([id,v])=>$(id).onclick=()=>{tv=v;["tvX","tvP","tvT"].forEach(b=>$(b).setAttribute("aria-selected",String(b===id)));showT()});
+[["tvX","x"],["tvT","t"]].forEach(([id,v])=>$(id).onclick=()=>{tv=v;["tvX","tvT"].forEach(b=>$(b).setAttribute("aria-selected",String(b===id)));showT()});
 async function loadT(){
-  try{const [a,b]=await Promise.all([api("rpc/seismic_lab_get_results",{method:"POST",body:JSON.stringify({p:pin})}),api("seismic_lab_peer?select=*&order=created_at.asc")]);
-    if(!a.ok)throw 0;const all=await a.json();rowsX=all.filter(r=>String(r.grp||"").startsWith(PFX));rowsT=all.filter(r=>String(r.grp||"").startsWith(TPFX));rowsP=b.ok?(await b.json()).filter(r=>String(r.from_grp).startsWith(PFX)):[];
+  try{const a=await api("rpc/seismic_lab_get_results",{method:"POST",body:JSON.stringify({p:pin})});
+    if(!a.ok)throw 0;const all=await a.json();rowsX=all.filter(r=>String(r.grp||"").startsWith(PFX));rowsT=all.filter(r=>String(r.grp||"").startsWith(TPFX));
     showT();$("tMsg").textContent="آخر تحديث: "+new Date().toLocaleTimeString("ar-SA");}
   catch(e){$("tMsg").textContent="تعذّر الاتصال، سأحاول مرة أخرى."}
 }
@@ -284,7 +240,6 @@ function showT(){
       const r=rs[rs.length-1],d=String(r.answers||"").split("").map(Number),ok=d.reduce((a,b)=>a+b,0),wr=FN.filter((f,i)=>d[i]!==3);
       return '<div class="row"><span>(عدد المحاولات: '+AR(rs.length)+")"+(wr.length?' <span class="no">تحتاج مراجعة: '+esc(wr.join("، "))+"</span>":' <span class="ok">كلها صحيحة ✓</span>')+"</span><b>"+AR(ok)+" من ١٢</b></div>";};
     $("tOut").innerHTML=GN.map(g=>'<div class="g"><h3>'+g+"</h3>"+cell(g)+"</div>").join("");return}
-  if(tv==="p"){$("tOut").innerHTML=rowsP.length?rowsP.map(evHTML).join(""):"<p>لم تصل تقييمات بعد.</p>";return}
   const n=rowsX.length,avg=n?(rowsX.reduce((s,r)=>s+r.score,0)/n).toFixed(1):0;
   const g={};rowsX.forEach(r=>(g[r.grp]=g[r.grp]||[]).push(r));
   $("tOut").innerHTML='<div class="sum"><div>عدد الطالبات: '+AR(n)+"</div><div>المتوسط: "+AR(avg)+" من ٣</div></div>"+
