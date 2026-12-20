@@ -89,7 +89,7 @@ textarea{font:inherit;font-size:17px;color:var(--ink);background:var(--panel);bo
 
 <nav class="tabs" aria-label="أقسام الموقع">
   <button id="tabLab" aria-pressed="true">المعمل</button>
-  <button id="tabPeer" aria-pressed="false">تقييم المجموعات</button>
+  <button id="tabPeer" aria-pressed="false" hidden>تقييم المجموعات</button>
   <button id="tabExit" aria-pressed="false">بطاقة الخروج</button>
 </nav>
 <section class="lab" id="labSec">
@@ -180,7 +180,7 @@ textarea{font:inherit;font-size:17px;color:var(--ink);background:var(--panel);bo
   <div id="teacher" hidden>
     <h2>نتائج الطالبات اليوم</h2>
     <p class="fb">تتحدث تلقائيًا كل 5 ثوانٍ. <span id="tMsg"></span></p>
-    <div class="ctl" role="group" aria-label="نوع النتائج"><button id="tvLab" aria-pressed="true">نتائج المعمل</button><button id="tvExit" aria-pressed="false">نتائج بطاقة الخروج</button><button id="tvPeer" aria-pressed="false">تقييم المجموعات</button></div>
+    <div class="ctl" role="group" aria-label="نوع النتائج"><button id="tvLab" aria-pressed="true">نتائج المعمل</button><button id="tvExit" aria-pressed="false">نتائج بطاقة الخروج</button><button id="tvPeer" aria-pressed="false" hidden>تقييم المجموعات</button></div>
     <div class="sum" id="sum"></div>
     <div class="groups" id="groups"></div>
     <div class="qstat" id="qstat"></div>
@@ -449,7 +449,7 @@ function setTab(t){
 $('tabLab').onclick=()=>{location.hash='';setTab('lab');scrollTo(0,0)};
 $('tabExit').onclick=()=>{location.hash='exit';setTab('exit');scrollTo(0,0)};
 $('tabPeer').onclick=()=>{location.hash='peer';setTab('peer');scrollTo(0,0)};
-const fromHash=()=>({'#exit':'exit','#peer':'peer'})[location.hash]||'lab';
+const fromHash=()=>({'#exit':'exit'})[location.hash]||'lab';
 addEventListener('hashchange',()=>setTab(fromHash()));
 setTab(fromHash());
 // peer assessment
@@ -511,7 +511,7 @@ $('pinForm').addEventListener('submit',async e=>{
 });
 $('tClose').onclick=()=>{clearInterval(timer);pin='';$('teacher').hidden=true};
 async function loadT(){
-  try{try{const r=await api('seismic_lab_peer?select=*&order=created_at.asc');if(r.ok)peerRows=await r.json()}catch(e){}
+  try{
     showT(await fetchRes(pin));$('tMsg').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-SA')}
   catch(e){$('tMsg').textContent='تعذّر الاتصال، سأحاول مرة أخرى.'}
 }
